@@ -1,12 +1,9 @@
 /* (C) TAMA Studios 2025 */
 package com.code.tama.tts.server.capabilities.caps;
 
-import static com.code.tama.tts.core.blocks.tardis.ExteriorBlock.FACING;
-
-import java.util.*;
-import java.util.concurrent.ThreadLocalRandom;
-import java.util.stream.Collectors;
-
+import com.code.tama.triggerapi.data.DatapackRegistry;
+import com.code.tama.triggerapi.helpers.MathUtils;
+import com.code.tama.triggerapi.universal.UniversalServerOnly;
 import com.code.tama.tts.TTSMod;
 import com.code.tama.tts.TardisTickCoroutine;
 import com.code.tama.tts.client.gui.ARSGrid;
@@ -28,6 +25,7 @@ import com.code.tama.tts.core.networking.packets.S2C.exterior.ExteriorStatePacke
 import com.code.tama.tts.core.registries.forge.TTSBlocks;
 import com.code.tama.tts.core.registries.tardis.FlightTerminationProtocolRegistry;
 import com.code.tama.tts.core.registries.tardis.LandingTypeRegistry;
+import com.code.tama.tts.core.tardis.brain.BrainData;
 import com.code.tama.tts.core.tileentities.ExteriorTile;
 import com.code.tama.tts.server.ServerThreads;
 import com.code.tama.tts.server.capabilities.Capabilities;
@@ -36,6 +34,8 @@ import com.code.tama.tts.server.data.json.dataHolders.flightEvents.DecoyFlightEv
 import com.code.tama.tts.server.data.json.dataHolders.flightEvents.FlightEvent;
 import com.code.tama.tts.server.data.json.lists.DataFlightEventList;
 import com.code.tama.tts.server.data.json.loaders.InteriorHumDPLoader;
+import com.code.tama.tts.server.data.json.loaders.MoodDPLoader;
+import com.code.tama.tts.server.data.json.loaders.PersonalityDPLoader;
 import com.code.tama.tts.server.data.tardis.DataUpdateValues;
 import com.code.tama.tts.server.data.tardis.EnergyMode;
 import com.code.tama.tts.server.data.tardis.PowerHandler;
@@ -43,8 +43,6 @@ import com.code.tama.tts.server.data.tardis.data.*;
 import com.code.tama.tts.server.tardis.ExteriorState;
 import lombok.Getter;
 import lombok.Setter;
-import org.jetbrains.annotations.Nullable;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -58,6 +56,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
@@ -68,38 +67,51 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.server.ServerLifecycleHooks;
+import org.jetbrains.annotations.Nullable;
 
-import com.code.tama.triggerapi.data.DatapackRegistry;
-import com.code.tama.triggerapi.helpers.MathUtils;
+import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Collectors;
+
+import static com.code.tama.tts.core.blocks.tardis.ExteriorBlock.FACING;
 
 public class TARDISLevelCapability implements ITARDISLevel {
-	ServerPlayer lastInteractor = null;
-	private long revTime = 0;
+	private long revTime, ticks, lastFlightEvent;
 	private int Speed;
 	private boolean isOperator = false, ShouldRev = false;
-	private final PowerHandler powerHandler = new PowerHandler(this);
+
+	Level level;
+	ExteriorTile exteriorTile;
+	ServerPlayer lastInteractor = null;
 	// private Thread TickThread;
 	private TardisTickCoroutine TardisTickCoroutine;
+
 	private TARDISData data = new TARDISData(this);
 	private TARDISNavigationalData navigationalData = new TARDISNavigationalData(this);
 	private TARDISInteriorData environmentalData = new TARDISInteriorData(this);
+	private TARDISFlightData flightData = new TARDISFlightData(this);
 	@OnlyIn(Dist.CLIENT)
 	private final TARDISClientData clientData = new TARDISClientData(this);
-	private LoopingSound interiorHum;
-	@Getter
-	@Setter
-	private Map<ARSPos, ARSGrid> ARS_GRIDS = new HashMap<>();
+	private BrainData TardisBrain;
 
+	private ItemStack ToolSlot = ItemStack.EMPTY;
+
+	private final PowerHandler powerHandler = new PowerHandler(this);
+	private LoopingSound interiorHum;
+	@Getter	@Setter
+	private Map<ARSPos, ARSGrid> ARS_GRIDS = new HashMap<>();
 	@Getter
 	private final List<String> InterCommsMessages = new ArrayList<>();
 
-	private TARDISFlightData flightData = new TARDISFlightData(this);
-	Level level;
-	ExteriorTile exteriorTile;
-	private long ticks = 0, lastFlightEvent;
-
 	public TARDISLevelCapability(Level level) {
 		this.level = level;
+	}
+
+	@SuppressWarnings("unchecked")
+	public void onCreate() {
+		this.GetData().getTARDISMentalData().setMood(MoodDPLoader.getMood("tts:calm"));
+		List<PersonalityDPLoader.TARDISPersonality> l = (List<PersonalityDPLoader.TARDISPersonality>) DatapackRegistry.getLoader(PersonalityDPLoader.ID).list;
+		this.GetData().getTARDISMentalData().setPersonality(l.get(ThreadLocalRandom.current().nextInt(l.size())));
 	}
 
 	@Override
@@ -135,6 +147,8 @@ public class TARDISLevelCapability implements ITARDISLevel {
 		tag.putInt("messages", InterCommsMessages.size());
 		tag.putInt("rooms", ARS_GRIDS.size());
 
+		tag.put("toolSlot", this.ToolSlot.getOrCreateTag());
+
 		return tag;
 	}
 
@@ -163,6 +177,13 @@ public class TARDISLevelCapability implements ITARDISLevel {
 			ARS_GRIDS.put(ARSPos.deserialize(nbt.getCompound("ars_pos_" + i)),
 					ARSGrid.deserialize(nbt.getCompound("ars_" + i)));
 		}
+
+		this.ToolSlot = ItemStack.of(nbt.getCompound("toolSlot"));
+		this.ToolSlot.deserializeNBT(nbt.getCompound("toolSlot"));
+	}
+
+	public BrainData GetBrain() {
+		return TardisBrain;
 	}
 
 	public TARDISData GetData() {
@@ -530,7 +551,7 @@ public class TARDISLevelCapability implements ITARDISLevel {
 		if (this.GetData().getControlData().isSimpleMode()) {
 			this.GetData().getControlData().setCoordinateLock(true);
 			this.GetData().getControlData().setAPCState(true);
-			this.GetData().getDoorData().setDoorsOpen(0);
+			this.GetData().getInteriorDoorData().setDoorsOpen(0);
 			this.GetData().getControlData().setVortexAnchor(false);
 			this.GetData().getControlData().setArtronPacketOutput(1);
 			this.GetData().getControlData()
@@ -575,6 +596,8 @@ public class TARDISLevelCapability implements ITARDISLevel {
 
 		if (!this.flightData.isInFlight())
 			return;
+
+		this.GetData().getControlData().pop();
 
 		TardisEvent.Land event = new TardisEvent.Land(this, TardisEvent.State.START);
 		MinecraftForge.EVENT_BUS.post(event);
@@ -727,6 +750,17 @@ public class TARDISLevelCapability implements ITARDISLevel {
 				this.GetNavigationalData().SetCurrentLevel(this.level.getServer().overworld().dimension());
 	}
 
+	public void SafeTakeoff() {
+		this.GetData().getControlData().push();
+
+		this.GetData().getControlData().setHelmicRegulator(5);
+		this.GetData().getControlData().setSimpleMode(true);
+		this.GetNavigationalData().forceSetDestination(
+				new SpaceTimeCoordinate(UniversalServerOnly.getServer().overworld().getSharedSpawnPos()));
+		this.GetData().getControlData().setCoordinateLock(true);
+		this.Dematerialize();
+	}
+
 	public void UpdateClient(int toUpdate) {
 		// ThreadUtils.RunThread((cap, toSync) -> {
 		TARDISLevelCapability cap = this;
@@ -861,6 +895,8 @@ public class TARDISLevelCapability implements ITARDISLevel {
 		}
 	}
 
+
+
 	public static ITARDISLevel GetTARDISCap(Level level) {
 		if (level.getCapability(Capabilities.TARDIS_LEVEL_CAPABILITY).isPresent())
 			return level.getCapability(Capabilities.TARDIS_LEVEL_CAPABILITY).orElse(null);
@@ -885,6 +921,8 @@ public class TARDISLevelCapability implements ITARDISLevel {
 		return this.GetNavigationalData().GetDestinationSpacetimeCoord().getLevel().getServer()
 				.getLevel(this.navigationalData.getLocation().getLevelKey());
 	}
+
+
 
 	public void sendInterCommMessage(String message, ResourceLocation recipient) {
 		if (level.isClientSide)
@@ -950,5 +988,26 @@ public class TARDISLevelCapability implements ITARDISLevel {
 
 	public void setShouldRev(boolean shouldRev) {
 		this.ShouldRev = shouldRev;
+	}
+
+	@Override
+	public boolean attuneItem(ItemStack toAttune) {
+		toAttune.getOrCreateTag().putString("tardis", level.dimension().location().toString());
+		return IsAttuned(toAttune);
+	}
+
+	@Override
+	public boolean IsAttuned(ItemStack stack) {
+		return stack.getOrCreateTag().getString("tardis").equals(level.dimension().location().toString());
+	}
+
+	@Override
+	public ItemStack toolSlot() {
+		return this.ToolSlot;
+	}
+
+	@Override
+	public void setToolSlot(ItemStack stack) {
+		this.ToolSlot = stack;
 	}
 }

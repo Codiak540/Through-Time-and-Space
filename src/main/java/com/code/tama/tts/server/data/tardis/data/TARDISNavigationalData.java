@@ -137,22 +137,31 @@ public class TARDISNavigationalData {
 			forceSetDestination(destination);
 	}
 
+	public void setDestination(double x, double y, double z, int t) {
+		this.setDestination(x, y, z);
+		this.destTimeZone = t;
+	}
+
+	public void setDestination(double x, double y, double z) {
+		SpaceCoordinate.memSet(this.destAddr, x, y, z);
+	}
+
 	/** Sets the TARDIS Destination, ignoring the coordinate lock **/
-	@Deprecated(forRemoval = true)
+	@Deprecated()
 	public void forceSetDestination(SpaceTimeCoordinate destination) {
 		SpaceCoordinate.memSet(this.destAddr, destination);
 		this.destTimeZone = destination.getTimeZone();
 		this.destDimensionKey = destination.getLevelKey();
 	}
 
-	@Deprecated(forRemoval = true)
+	@Deprecated()
 	public void setLocation(SpaceTimeCoordinate location) {
 		SpaceCoordinate.memSet(this.locAddr, location);
 		this.locTimeZone = location.getTimeZone();
 		this.locDimensionKey = location.getLevelKey();
 	}
 
-	@Deprecated(forRemoval = true)
+	@Deprecated()
 	public void setPreviousLocation(SpaceTimeCoordinate location) {
 		SpaceCoordinate.memSet(this.prevLocAddr, location);
 		this.prevLocTimezone = location.getTimeZone();

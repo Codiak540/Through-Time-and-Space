@@ -1,13 +1,10 @@
 /* (C) TAMA Studios 2025 */
 package com.code.tama.tts.core.registries.forge;
 
-import static com.code.tama.tts.TTSMod.registrate;
-
-import java.util.List;
-
 import com.code.tama.tts.client.manual.ManualItem;
 import com.code.tama.tts.core.items.TwineItem;
 import com.code.tama.tts.core.items.armor.RespiratorArmorItem;
+import com.code.tama.tts.core.items.core.KeyItem;
 import com.code.tama.tts.core.items.core.NozzleItem;
 import com.code.tama.tts.core.items.gadgets.*;
 import com.code.tama.tts.core.items.tabs.MainTab;
@@ -17,7 +14,6 @@ import com.tterrag.registrate.builders.ItemBuilder;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import com.tterrag.registrate.util.entry.RegistryEntry;
 import com.tterrag.registrate.util.nullness.NonNullFunction;
-
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -25,6 +21,10 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.Item;
+
+import java.util.List;
+
+import static com.code.tama.tts.TTSMod.registrate;
 
 @SuppressWarnings("deprecation")
 public class TTSItems {
@@ -34,6 +34,9 @@ public class TTSItems {
 
 	@MainTab
 	public static final ItemEntry<Item> HUON_BOTTLE;
+
+	@MainTab
+	public static final ItemEntry<KeyItem> KEY;
 
 	@MainTab
 	public static final ItemEntry<Item> STEEL_INGOT;
@@ -114,6 +117,8 @@ public class TTSItems {
 
 	static {
 		HAMMER = register("hammer", (NonNullFunction<Item.Properties, Item>) Item::new);
+
+		KEY = register("key", (NonNullFunction<Item.Properties, KeyItem>) KeyItem::new);
 
 		STEEL_INGOT = register("steel_ingot", (NonNullFunction<Item.Properties, Item>) Item::new);
 

@@ -1,6 +1,8 @@
 package com.code.tama.tts
 
 
+import com.code.tama.tts.core.items.core.PowerableItem
+import com.code.tama.tts.core.tardis.brain.Brain
 import com.code.tama.tts.server.capabilities.interfaces.ITARDISLevel
 import com.code.tama.tts.server.data.tardis.EnergyMode
 import kotlinx.coroutines.*
@@ -20,12 +22,20 @@ class TardisTickCoroutine(val tardis: ITARDISLevel) {
                     val flightData = tardis.GetFlightData()
                     if (tardis.ticks % 20 == 0L) {
 
+                        if (tardis.toolSlot().item is PowerableItem) {
+                            val slotted = tardis.toolSlot().item as PowerableItem
+                            slotted.AddPower(tardis.toolSlot(), 1)
+                        }
+
+                        Brain.tick(tardis.GetBrain(), tardis.ticks)
+
                         if (subSystems.DynamorphicController.isActivated
                             && subSystems.DynamorphicGeneratorStacks.isNotEmpty()
                             && data.isRefueling
                             && !flightData.isInFlight
                         ) {
-                            tardis.getEnergy().receivePower(EnergyMode.ARTRON, 1, false)
+                            tardis.getEnergy().receivePower(EnergyMode.ARTRON,
+                                subSystems.DynamorphicGeneratorStacks.size.toLong() * 2, false)
                         }
                     }
 

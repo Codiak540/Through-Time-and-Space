@@ -1,8 +1,6 @@
 /* (C) TAMA Studios 2025 */
 package com.code.tama.tts.client.gui.terminal;
 
-import java.util.List;
-
 import com.code.tama.tts.core.misc.containers.SpaceTimeCoordinate;
 import com.code.tama.tts.core.networking.Networking;
 import com.code.tama.tts.core.networking.packets.C2S.dimensions.TerminalActionPacketC2S;
@@ -10,8 +8,6 @@ import com.code.tama.tts.core.networking.packets.C2S.dimensions.TerminalActionPa
 import com.code.tama.tts.core.networking.packets.C2S.dimensions.TerminalSendMessagePacketC2S;
 import com.code.tama.tts.core.networking.packets.C2S.dimensions.TerminalSetDestinationPacketC2S;
 import com.code.tama.tts.server.capabilities.interfaces.ITARDISLevel;
-import org.jetbrains.annotations.NotNull;
-
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -19,6 +15,9 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.List;
 
 /**
  * A retro CRT-style computer terminal for controlling every aspect of the
@@ -367,7 +366,7 @@ public class TARDISTerminalScreen extends Screen {
 	}
 
 	private void drawDoorsContent(GuiGraphics gfx, int x, int y) {
-		int state = tardis.GetData().getDoorData().getDoorsOpen();
+		int state = tardis.GetData().getInteriorDoorData().getDoorsOpen();
 		String label = switch (state) {
 			case 1 -> "SINGLE DOOR OPEN";
 			case 2 -> "BOTH DOORS OPEN";

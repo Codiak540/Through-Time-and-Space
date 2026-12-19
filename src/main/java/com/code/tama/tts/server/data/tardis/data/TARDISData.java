@@ -1,11 +1,8 @@
 /* (C) TAMA Studios 2025 */
 package com.code.tama.tts.server.data.tardis.data;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
-
+import com.code.tama.triggerapi.codec.Codecs;
+import com.code.tama.triggerapi.universal.UniversalCommon;
 import com.code.tama.tts.core.misc.containers.ExteriorModelContainer;
 import com.code.tama.tts.core.misc.containers.PlayerPosition;
 import com.code.tama.tts.core.misc.containers.SpaceTimeCoordinate;
@@ -14,23 +11,21 @@ import com.code.tama.tts.core.networking.packets.C2S.dimensions.TriggerSyncCapVa
 import com.code.tama.tts.core.registries.tardis.ExteriorsRegistry;
 import com.code.tama.tts.server.capabilities.caps.TARDISLevelCapability;
 import com.code.tama.tts.server.capabilities.interfaces.ITARDISLevel;
-import com.code.tama.tts.server.data.tardis.ControlParameters;
-import com.code.tama.tts.server.data.tardis.DoorData;
-import com.code.tama.tts.server.data.tardis.ProtocolData;
-import com.code.tama.tts.server.data.tardis.SubsystemsData;
+import com.code.tama.tts.server.data.tardis.*;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.player.Player;
-
-import com.code.tama.triggerapi.codec.Codecs;
-import com.code.tama.triggerapi.universal.UniversalCommon;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -52,6 +47,7 @@ public class TARDISData {
 					DoorData.CODEC.fieldOf("interiorDoorData").forGetter(TARDISData::getInteriorDoorData),
 					SubsystemsData.CODEC.fieldOf("subsystemsData").forGetter(TARDISData::getSubSystemsData),
 					ControlParameters.CODEC.fieldOf("controlData").forGetter(TARDISData::getControlData),
+					MentalData.CODEC.fieldOf("mentalData").forGetter(TARDISData::getTARDISMentalData),
 					ProtocolData.CODEC.fieldOf("protocolData").forGetter(TARDISData::getProtocolsData),
 					Codec.LONG.fieldOf("ticks").forGetter(TARDISData::getTicks),
 					SpaceTimeCoordinate.CODEC.fieldOf("doorBlock").forGetter(TARDISData::getDoorBlock),
@@ -61,10 +57,11 @@ public class TARDISData {
 	private long ticks = 0;
 	ControlParameters ControlData = new ControlParameters();
 	ExteriorModelContainer ExteriorModel = ExteriorsRegistry.EXTERIORS.get(0);
-	DoorData InteriorDoorData = new DoorData(0, new SpaceTimeCoordinate(), 0);
+	DoorData InteriorDoorData = new DoorData(0, false, new SpaceTimeCoordinate(), 0);
 	UUID OwnerUUID;
 	boolean Powered, IsDiscoMode, Malfunctioning, AlarmsState, Refueling;
 	ProtocolData ProtocolsData = new ProtocolData();
+	MentalData TARDISMentalData = new MentalData();
 	SubsystemsData SubSystemsData = new SubsystemsData();
 	Map<UUID, PlayerPosition> ViewingPlayerMap = new HashMap<>();
 	ResourceLocation Vortex = UniversalCommon.modRL("textures/rift/infiniteabyssofnothingness");
@@ -72,8 +69,8 @@ public class TARDISData {
 	ITARDISLevel TARDIS;
 
 	public void setDoorBlock(SpaceTimeCoordinate coordinate, float yRot) {
-		this.getDoorData().setLocation(coordinate);
-		this.getDoorData().setYRot(yRot);
+		this.getInteriorDoorData().setLocation(coordinate);
+		this.getInteriorDoorData().setYRot(yRot);
 		this.doorBlock = coordinate.copy();
 		this.TARDIS.GetExteriorTile().setTargetLevel(this.TARDIS.GetLevel().dimension(), coordinate.GetBlockPos(), yRot,
 				true);
@@ -84,10 +81,10 @@ public class TARDISData {
 	}
 
 	public TARDISData(Map<UUID, PlayerPosition> viewingPlayerMap, UUID ownerUUID,
-			ExteriorModelContainer exteriorModelID, boolean powered, boolean isDiscoMode, boolean isSparking,
-			boolean alarms, boolean refueling, DoorData interiorDoorData, SubsystemsData subSystemsData,
-			ControlParameters controlData, ProtocolData protocolsData, long ticks, SpaceTimeCoordinate doorBlock,
-			ResourceLocation vortex) {
+	                  ExteriorModelContainer exteriorModelID, boolean powered, boolean isDiscoMode, boolean isSparking,
+	                  boolean alarms, boolean refueling, DoorData interiorDoorData, SubsystemsData subSystemsData,
+	                  ControlParameters controlData, MentalData tardisMentalData, ProtocolData protocolsData, long ticks, SpaceTimeCoordinate doorBlock,
+	                  ResourceLocation vortex) {
 		ViewingPlayerMap = new HashMap<>(viewingPlayerMap);
 		OwnerUUID = ownerUUID;
 		ExteriorModel = exteriorModelID;
@@ -100,6 +97,7 @@ public class TARDISData {
 		InteriorDoorData = interiorDoorData;
 		SubSystemsData = subSystemsData;
 		ControlData = controlData;
+		TARDISMentalData = tardisMentalData;
 		ProtocolsData = protocolsData;
 		this.ticks = ticks;
 		if (vortex.equals(new ResourceLocation("", "")))
@@ -151,9 +149,9 @@ public class TARDISData {
 		this.ViewingPlayerMap.put(player, position);
 	}
 
-	public DoorData getDoorData() {
+	public DoorData getInteriorDoorData() {
 		if (this.InteriorDoorData == null) {
-			this.InteriorDoorData = new DoorData(0, new SpaceTimeCoordinate(), 0);
+			this.InteriorDoorData = new DoorData(0, false, new SpaceTimeCoordinate(), 0);
 		}
 		return this.InteriorDoorData;
 	}

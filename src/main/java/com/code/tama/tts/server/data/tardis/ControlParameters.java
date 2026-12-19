@@ -8,6 +8,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.lwjgl.system.MemoryUtil;
 
 @NoArgsConstructor
 @Getter
@@ -27,10 +28,12 @@ public class ControlParameters {
 							.forGetter(ControlParameters::getFlightTerminationProtocol))
 			.apply(instance, ControlParameters::new));
 
+	byte BYTES = (Integer.BYTES * 2) + 7 + 1;
 	FlightTerminationProtocol flightTerminationProtocol = FlightTerminationProtocolRegistry.POLITE_TERMINUS;
 	public boolean APCState, Handbrake, EngineBrake, SimpleMode, CoordinateLock, VortexAnchor, Stabilizers;
-	public int ArtronPacketOutput;
-	public int HelmicRegulator;
+	public int ArtronPacketOutput, HelmicRegulator;
+
+	private long BUFFER[] = {0, 0};
 
 	public ControlParameters(Integer helmicRegulator, Boolean apcState, Boolean engineBrake, Boolean handbrake,
 			Boolean anchor, Boolean stabilizers, Boolean simpleMode, Boolean coordinateLock, Integer artronPacketOutput,
@@ -72,4 +75,50 @@ public class ControlParameters {
 		return this.ArtronPacketOutput;
 	}
 
+	public void push() {
+		long addr = MemoryUtil.nmemAlloc(this.BYTES);
+		store(addr);
+
+		this.BUFFER[0] = MemoryUtil.memGetLong(addr);
+		this.BUFFER[1] = MemoryUtil.memGetLong(addr + 8);
+	}
+
+	public void pop() {
+		if (this.BUFFER[0] == 0 && this.BUFFER[1] == 0) return;
+		long addr = MemoryUtil.memGetLong(this.BYTES);
+
+		MemoryUtil.memPutLong(addr, this.BUFFER[0]);
+		MemoryUtil.memPutLong(addr + 8, this.BUFFER[1]);
+
+		this.BUFFER[0] = 0;
+		this.BUFFER[1] = 0;
+
+		this.load(addr);
+	}
+
+	public void store(long addr) {
+		MemoryUtil.memPutInt(addr, ArtronPacketOutput);
+		MemoryUtil.memPutInt(addr + 4, HelmicRegulator);
+		MemoryUtil.memPutByte(addr + 8, (byte) (this.APCState ? 1 : 0));
+		MemoryUtil.memPutByte(addr + 9, (byte) (this.EngineBrake ? 1 : 0));
+		MemoryUtil.memPutByte(addr + 10, (byte) (this.Handbrake ? 1 : 0));
+		MemoryUtil.memPutByte(addr + 11, (byte) (this.VortexAnchor ? 1 : 0));
+		MemoryUtil.memPutByte(addr + 12, (byte) (this.Stabilizers ? 1 : 0));
+		MemoryUtil.memPutByte(addr + 13, (byte) (this.SimpleMode ? 1 : 0));
+		MemoryUtil.memPutByte(addr + 14, (byte) (this.CoordinateLock ? 1 : 0));
+		MemoryUtil.memPutByte(addr + 15, (byte) 0);
+	}
+
+	public void load(long addr) {
+		ArtronPacketOutput = MemoryUtil.memGetInt(addr);
+		HelmicRegulator = MemoryUtil.memGetInt(addr + 4);
+
+		this.APCState = MemoryUtil.memGetByte(addr + 8) != 0;
+		this.EngineBrake = MemoryUtil.memGetByte(addr + 9) != 0;
+		this.Handbrake = MemoryUtil.memGetByte(addr + 10) != 0;
+		this.VortexAnchor = MemoryUtil.memGetByte(addr + 11) != 0;
+		this.Stabilizers = MemoryUtil.memGetByte(addr + 12) != 0;
+		this.SimpleMode = MemoryUtil.memGetByte(addr + 13) != 0;
+		this.CoordinateLock = MemoryUtil.memGetByte(addr + 14) != 0;
+	}
 }

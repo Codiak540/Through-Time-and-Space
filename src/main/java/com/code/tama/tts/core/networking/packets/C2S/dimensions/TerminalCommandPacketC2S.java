@@ -1,8 +1,6 @@
 /* (C) TAMA Studios 2025 */
 package com.code.tama.tts.core.networking.packets.C2S.dimensions;
 
-import java.util.function.Supplier;
-
 import com.code.tama.tts.client.gui.terminal.ManPages;
 import com.code.tama.tts.core.misc.containers.SpaceTimeCoordinate;
 import com.code.tama.tts.core.networking.Networking;
@@ -10,7 +8,6 @@ import com.code.tama.tts.core.networking.packets.S2C.dimensions.TerminalResponse
 import com.code.tama.tts.server.capabilities.caps.TARDISLevelCapability;
 import com.code.tama.tts.server.capabilities.interfaces.ITARDISLevel;
 import com.code.tama.tts.server.data.tardis.DataUpdateValues;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -19,6 +16,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.network.NetworkEvent;
+
+import java.util.function.Supplier;
 
 /**
  * Runs a single typed console command against the sending player's TARDIS
@@ -247,7 +246,7 @@ public class TerminalCommandPacketC2S {
 				+ coordString(t.GetNavigationalData().getLocation()) + '\n' + "Destination: "
 				+ coordString(t.GetNavigationalData().GetDestinationSpacetimeCoord()) + '\n' + "Increment: "
 				+ t.GetNavigationalData().getIncrement() + '\n' + "Door state: "
-				+ t.GetData().getDoorData().getDoorsOpen();
+				+ t.GetData().getInteriorDoorData().getDoorsOpen();
 	}
 
 	private static String destination(ITARDISLevel t, String[] args) {
@@ -338,19 +337,19 @@ public class TerminalCommandPacketC2S {
 
 	private static String door(ITARDISLevel t, String[] args) {
 		if (args.length < 2) {
-			return "Door state: " + t.GetData().getDoorData().getDoorsOpen();
+			return "Door state: " + t.GetData().getInteriorDoorData().getDoorsOpen();
 		}
 		int target = switch (args[1].toLowerCase()) {
 			case "close", "closed" -> 0;
 			case "open" -> 1;
 			case "both" -> 2;
-			case "cycle" -> (t.GetData().getDoorData().getDoorsOpen() + 1) % 3;
+			case "cycle" -> (t.GetData().getInteriorDoorData().getDoorsOpen() + 1) % 3;
 			default -> -1;
 		};
 		if (target < 0)
 			return "usage: door <open|close|both|cycle>";
 
-		t.GetData().getDoorData().setDoorsOpen(target);
+		t.GetData().getInteriorDoorData().setDoorsOpen(target);
 		return "Door state: " + target;
 	}
 

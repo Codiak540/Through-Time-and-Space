@@ -1,13 +1,11 @@
 /* (C) TAMA Studios 2025 */
 package com.code.tama.tts.core.tileentities;
 
-import static com.code.tama.tts.TTSMod.MODID;
-import static com.code.tama.tts.server.capabilities.caps.TARDISLevelCapability.GetTARDISCapSupplier;
-
-import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
-
+import com.code.tama.triggerapi.boti.AbstractPortalTile;
+import com.code.tama.triggerapi.boti.BOTIUtils;
+import com.code.tama.triggerapi.boti.teleporting.SeamlessTeleport;
+import com.code.tama.triggerapi.dimensions.DimensionAPI;
+import com.code.tama.triggerapi.universal.UniversalServerOnly;
 import com.code.tama.tts.client.animations.consoles.ExteriorAnimationData;
 import com.code.tama.tts.client.gui.ARSPos;
 import com.code.tama.tts.client.gui.ARSRoomRegistry;
@@ -32,11 +30,6 @@ import com.code.tama.tts.server.enums.Structures;
 import com.code.tama.tts.server.tardis.ExteriorState;
 import com.code.tama.tts.server.threads.GetExteriorVariantThread;
 import lombok.Getter;
-import org.jetbrains.annotations.ApiStatus;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-import org.lwjgl.system.MemoryUtil;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -60,12 +53,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.server.ServerLifecycleHooks;
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.lwjgl.system.MemoryUtil;
 
-import com.code.tama.triggerapi.boti.AbstractPortalTile;
-import com.code.tama.triggerapi.boti.BOTIUtils;
-import com.code.tama.triggerapi.boti.teleporting.SeamlessTeleport;
-import com.code.tama.triggerapi.dimensions.DimensionAPI;
-import com.code.tama.triggerapi.universal.UniversalServerOnly;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+
+import static com.code.tama.tts.TTSMod.MODID;
+import static com.code.tama.tts.server.capabilities.caps.TARDISLevelCapability.GetTARDISCapSupplier;
 
 public class ExteriorTile extends AbstractPortalTile implements ImAMultiblock {
 	public ExteriorState state = ExteriorState.LANDED;
@@ -130,7 +128,7 @@ public class ExteriorTile extends AbstractPortalTile implements ImAMultiblock {
 					.getCapability(Capabilities.TARDIS_LEVEL_CAPABILITY).isPresent())
 				this.level.getServer().getLevel(this.INTERIOR_DIMENSION)
 						.getCapability(Capabilities.TARDIS_LEVEL_CAPABILITY)
-						.ifPresent(cap -> tag.putInt("doors", cap.GetData().getDoorData().getDoorsOpen()));
+						.ifPresent(cap -> tag.putInt("doors", cap.GetData().getInteriorDoorData().getDoorsOpen()));
 			else
 				tag.putInt("doors", this.DoorState);
 		if (this.INTERIOR_DIMENSION != null)
@@ -234,8 +232,10 @@ public class ExteriorTile extends AbstractPortalTile implements ImAMultiblock {
 			cap.GetData().setDoorBlock(new SpaceTimeCoordinate(door));
 			cap.GetInteriorData().setOxygenLevel(0.0f);
 
-			this.setTargetLevel(INTERIOR_DIMENSION, cap.GetData().getDoorData().getLocation().GetBlockPos(),
-					cap.GetData().getDoorData().getYRot(), true);
+			this.setTargetLevel(INTERIOR_DIMENSION, cap.GetData().getInteriorDoorData().getLocation().GetBlockPos(),
+					cap.GetData().getInteriorDoorData().getYRot(), true);
+
+			((TARDISLevelCapability) cap).onCreate();
 		});
 	}
 
@@ -260,7 +260,7 @@ public class ExteriorTile extends AbstractPortalTile implements ImAMultiblock {
 
 		TARDISLevelCapability.GetTARDISCapSupplier(Interior)
 				.ifPresent(cap -> this.setTargetLevel(cap.GetLevel().dimension(),
-						cap.GetData().getDoorData().getLocation().GetBlockPos(), cap.GetData().getDoorData().getYRot(),
+						cap.GetData().getInteriorDoorData().getLocation().GetBlockPos(), cap.GetData().getInteriorDoorData().getYRot(),
 						true));
 	}
 
@@ -291,14 +291,14 @@ public class ExteriorTile extends AbstractPortalTile implements ImAMultiblock {
 
 			float X, Y, Z;
 
-			BlockPos pos = cap.GetData().getDoorData().getLocation().GetBlockPos()
-					.relative(Direction.fromYRot(cap.GetData().getDoorData().getYRot()).getOpposite(), 2);
+			BlockPos pos = cap.GetData().getInteriorDoorData().getLocation().GetBlockPos()
+					.relative(Direction.fromYRot(cap.GetData().getInteriorDoorData().getYRot()).getOpposite(), 2);
 
 			X = pos.getX() + 0.5f;
 			Y = pos.getY() == 0 ? 128 : pos.getY();
 			Z = pos.getZ() + 0.5f;
 
-			float yRot = (Direction.fromYRot(cap.GetData().getDoorData().getYRot()).getOpposite().toYRot())
+			float yRot = (Direction.fromYRot(cap.GetData().getInteriorDoorData().getYRot()).getOpposite().toYRot())
 					+ EntityToTeleport.getYRot();
 			float xRot = EntityToTeleport.getXRot();
 
@@ -526,8 +526,8 @@ public class ExteriorTile extends AbstractPortalTile implements ImAMultiblock {
 
 						if (this.targetLevel == null) {
 							this.setTargetLevel(cap.GetLevel().dimension(),
-									cap.GetData().getDoorData().getLocation().GetBlockPos(),
-									cap.GetData().getDoorData().getYRot(), true);
+									cap.GetData().getInteriorDoorData().getLocation().GetBlockPos(),
+									cap.GetData().getInteriorDoorData().getYRot(), true);
 							BOTIUtils.updateChunkModel(this);
 						}
 					});

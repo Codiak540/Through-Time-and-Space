@@ -15,6 +15,10 @@ public interface IAttunableItem {
 		stack.getOrCreateTag().putString("tardis", level.GetLevel().dimension().location().toString());
 	}
 
+	default boolean isAttuned(ItemStack stack) {
+		return stack.getOrCreateTag().contains("tardis");
+	}
+
 	default ResourceKey<Level> GetAttuned(ItemStack stack) {
 		ResourceLocation levelLoc = new ResourceLocation(
 				TTSMod.MODID + ":" + stack.getOrCreateTag().getString("tardis"));

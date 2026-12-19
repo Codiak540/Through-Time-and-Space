@@ -1,28 +1,31 @@
 /* (C) TAMA Studios 2025 */
 package com.code.tama.tts.server.capabilities.interfaces;
 
-import java.util.List;
-
 import com.code.tama.tts.client.gui.ARSGrid;
 import com.code.tama.tts.client.gui.ARSPos;
+import com.code.tama.tts.core.tardis.brain.BrainData;
 import com.code.tama.tts.core.tileentities.ExteriorTile;
 import com.code.tama.tts.server.data.json.dataHolders.flightEvents.FlightEvent;
 import com.code.tama.tts.server.data.tardis.PowerHandler;
 import com.code.tama.tts.server.data.tardis.data.*;
 import com.code.tama.tts.server.tardis.ExteriorState;
-import org.jetbrains.annotations.ApiStatus;
-import org.jetbrains.annotations.Nullable;
-
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.util.INBTSerializable;
+import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public interface ITARDISLevel extends INBTSerializable<CompoundTag> {
+	BrainData GetBrain();
+
 	/**
 	 * @return The last player to interact with a TARDIS Control
 	 */
@@ -143,6 +146,8 @@ public interface ITARDISLevel extends INBTSerializable<CompoundTag> {
 
 	void FlightTick();
 
+	void SafeTakeoff();
+
 	void UpdateClient(int toUpdate);
 
 	long getTicks();
@@ -203,4 +208,16 @@ public interface ITARDISLevel extends INBTSerializable<CompoundTag> {
 	int getFlightSpeed();
 
 	void setShouldRev(boolean shouldRev);
+
+	/**
+	 * Attunes an ItemStack to the TARDIS.
+	 * @return Whether attunment was successful.
+	 */
+	boolean attuneItem(ItemStack toAttune);
+
+	boolean IsAttuned(ItemStack stack);
+
+	ItemStack toolSlot();
+
+	void setToolSlot(ItemStack stack);
 }

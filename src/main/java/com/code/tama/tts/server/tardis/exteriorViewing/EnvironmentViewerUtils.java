@@ -1,10 +1,6 @@
 /* (C) TAMA Studios 2025 */
 package com.code.tama.tts.server.tardis.exteriorViewing;
 
-import static com.code.tama.tts.server.capabilities.caps.TARDISLevelCapability.GetTARDISCapSupplier;
-
-import java.util.Set;
-
 import com.code.tama.tts.client.ClientSetup;
 import com.code.tama.tts.core.misc.containers.PlayerPosition;
 import com.code.tama.tts.core.misc.containers.SpaceTimeCoordinate;
@@ -12,7 +8,6 @@ import com.code.tama.tts.core.networking.Networking;
 import com.code.tama.tts.core.networking.packets.S2C.entities.SyncViewedTARDISS2C;
 import com.code.tama.tts.server.capabilities.Capabilities;
 import com.code.tama.tts.server.capabilities.interfaces.ITARDISLevel;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -25,6 +20,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.server.ServerLifecycleHooks;
+
+import java.util.Set;
+
+import static com.code.tama.tts.server.capabilities.caps.TARDISLevelCapability.GetTARDISCapSupplier;
 
 public class EnvironmentViewerUtils {
 
@@ -41,8 +40,8 @@ public class EnvironmentViewerUtils {
 					// to the TARDIS
 					// interior door
 					targetPosition = PlayerPosition.builder().levelKey(tardis.GetLevel().dimension())
-							.pos(tardis.GetData().getDoorData().getLocation().GetBlockPos()
-									.relative(Direction.fromYRot(tardis.GetData().getDoorData().getYRot()), 1)
+							.pos(tardis.GetData().getInteriorDoorData().getLocation().GetBlockPos()
+									.relative(Direction.fromYRot(tardis.GetData().getInteriorDoorData().getYRot()), 1)
 									.getCenter())
 							.build();
 				}
@@ -122,8 +121,8 @@ public class EnvironmentViewerUtils {
 					// to the TARDIS
 					// interior door
 					targetPosition = PlayerPosition.builder().levelKey(tardis.GetLevel().dimension())
-							.pos(tardis.GetData().getDoorData().getLocation().GetBlockPos()
-									.relative(Direction.fromYRot(tardis.GetData().getDoorData().getYRot()), 1)
+							.pos(tardis.GetData().getInteriorDoorData().getLocation().GetBlockPos()
+									.relative(Direction.fromYRot(tardis.GetData().getInteriorDoorData().getYRot()), 1)
 									.getCenter())
 							.build();
 				}

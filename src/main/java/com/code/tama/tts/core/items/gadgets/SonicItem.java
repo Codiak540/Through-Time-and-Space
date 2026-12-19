@@ -1,11 +1,11 @@
 /* (C) TAMA Studios 2025 */
 package com.code.tama.tts.core.items.gadgets;
 
-import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
-
+import com.code.tama.triggerapi.GrammarNazi;
+import com.code.tama.triggerapi.helpers.ThreadUtils;
 import com.code.tama.tts.client.manual.ManualScreen;
 import com.code.tama.tts.core.items.core.IAttunableItem;
+import com.code.tama.tts.core.items.core.PowerableItem;
 import com.code.tama.tts.core.registries.misc.SonicModeRegistry;
 import com.code.tama.tts.server.capabilities.Capabilities;
 import com.code.tama.tts.server.sonic.SonicBlockMode;
@@ -14,9 +14,6 @@ import com.code.tama.tts.server.sonic.SonicMode;
 import com.code.tama.tts.server.sonic.SonicRiftMode;
 import lombok.Getter;
 import lombok.Setter;
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
@@ -45,11 +42,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.registries.RegistryObject;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import com.code.tama.triggerapi.GrammarNazi;
-import com.code.tama.triggerapi.helpers.ThreadUtils;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
-public class SonicItem extends Item implements IAttunableItem {
+public class SonicItem extends PowerableItem implements IAttunableItem {
 	private final int Variants;
 	AtomicInteger howClose = new AtomicInteger(0);
 
@@ -57,8 +56,13 @@ public class SonicItem extends Item implements IAttunableItem {
 	@Setter
 	public @NotNull SonicMode InteractionType = new SonicBlockMode();
 
+	@Override
+	public int getEnergyCapacity() {
+		return 1000;
+	}
+
 	public SonicItem(Item.Properties properties, int variants) {
-		super(properties.durability(1000).setNoRepair());
+		super(properties.setNoRepair(), 0);
 		this.Variants = variants;
 	}
 
@@ -67,15 +71,6 @@ public class SonicItem extends Item implements IAttunableItem {
 		ItemStack stack = super.getDefaultInstance();
 		stack.getOrCreateTag().putInt("chapter", 9);
 		return stack;
-	}
-
-	/**
-	 * Override this to make sure people don't put mending on it like a certain
-	 * <i>REGENERATION MOD</i>s fob watch
-	 **/
-	@Override
-	public boolean isEnchantable(@NotNull ItemStack stack) {
-		return false;
 	}
 
 	@SuppressWarnings("deprecation")
@@ -94,10 +89,6 @@ public class SonicItem extends Item implements IAttunableItem {
 			Variant = 1;
 		tag.putInt("CustomModelData", Variant);
 		stack.setTag(tag);
-	}
-
-	public int GetPower(ItemStack stack) {
-		return stack.getMaxDamage() - stack.getDamageValue();
 	}
 
 	public int GetVariant(ItemStack stack) {
@@ -166,10 +157,7 @@ public class SonicItem extends Item implements IAttunableItem {
 			int i) {
 		// if (this.InteractionType != SonicInteractionType.SCANNER) return;
 		// if Item durability (powah) is 0, stop using
-		if (itemStack.getDamageValue() >= itemStack.getMaxDamage() - 1) {
-			livingEntity.releaseUsingItem();
-			return;
-		}
+		super.onUseTick(level, livingEntity, itemStack, i);
 
 		if (i >= 0 && livingEntity instanceof Player player) {
 			HitResult hitResult = this.calculateHitResult(livingEntity);
@@ -229,10 +217,7 @@ public class SonicItem extends Item implements IAttunableItem {
 			}
 
 		} else {
-			if (player.getMainHandItem().getDamageValue() >= player.getMainHandItem().getMaxDamage() - 1) {
-				player.releaseUsingItem();
-				return InteractionResultHolder.fail(player.getMainHandItem());
-			}
+			if (super.use(level, player, interactionHand).getResult().equals(InteractionResult.FAIL)) return InteractionResultHolder.fail(player.getItemInHand(interactionHand));
 
 			this.useOn(new UseOnContext(player, interactionHand,
 					new BlockHitResult(player.getEyePosition(), player.getDirection(),

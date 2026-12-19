@@ -1,24 +1,22 @@
 /* (C) TAMA Studios 2025 */
 package com.code.tama.tts.client.UI.category;
 
-import static com.code.tama.tts.server.capabilities.caps.TARDISLevelCapability.GetTARDISCapSupplier;
-
-import java.util.ArrayList;
-import java.util.List;
-
+import com.code.tama.triggerapi.universal.UniversalCommon;
 import com.code.tama.tts.core.config.FlightType;
 import com.code.tama.tts.core.config.TTSConfig;
 import com.code.tama.tts.core.tileentities.monitors.AbstractMonitorTile;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
-import com.code.tama.triggerapi.universal.UniversalCommon;
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.code.tama.tts.server.capabilities.caps.TARDISLevelCapability.GetTARDISCapSupplier;
 
 public class FaultLocatorCategory extends UICategory {
 	public static final ResourceLocation CHECKMARK = UniversalCommon.modRL("textures/gui/checkbox.png");
@@ -92,13 +90,14 @@ public class FaultLocatorCategory extends UICategory {
 	}
 
 	public enum Fault implements IFault {
-		DEMAT("S.DM", "0x40"), DYNAMO_CONTROLLER("S.DC", "0x41"), DYNAMO_STACK("S.DG",
-				"0x42"), NETHER_REACTOR_CORE("S.NR", "0x43"), POWER("E.PW", "0x32");
-		Fault(String normName, String advName) {
+		DEMAT("S.DM", "0x40", "Dematerialization Circuit"), DYNAMO_CONTROLLER("S.DC", "0x41", "Dynamorphic Controller"), DYNAMO_STACK("S.DG",
+				"0x42", "Dynamorphic Generator Stack"), NETHER_REACTOR_CORE("S.NR", "0x43", "Nether Reactor Core"), POWER("E.PW", "0x32", "Power");
+		Fault(String normName, String advName, String simpleName) {
 			this.normName = normName;
 			this.advName = advName;
+			this.simpleName = simpleName;
 		}
-		private final String normName, advName;
+		private final String normName, advName, simpleName;
 
 		@Override
 		public String AdvancedName() {
@@ -109,10 +108,16 @@ public class FaultLocatorCategory extends UICategory {
 		public String NormalName() {
 			return normName;
 		}
+
+		@Override
+		public String SimpleName() {
+			return simpleName;
+		}
 	}
 
 	public interface IFault { // Use an interface so other mods can implement their own faults
 		String AdvancedName();
 		String NormalName();
+		String SimpleName();
 	}
 }

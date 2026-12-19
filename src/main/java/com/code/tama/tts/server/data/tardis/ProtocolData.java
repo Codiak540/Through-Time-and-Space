@@ -8,14 +8,11 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.server.ServerLifecycleHooks;
-
-import com.code.tama.triggerapi.universal.UniversalServerOnly;
 
 @NoArgsConstructor
 @AllArgsConstructor
@@ -41,15 +38,7 @@ public class ProtocolData {
 				}
 			});
 
-			if (tardis.GetExteriorTile() != null) {
-				tardis.GetData().getControlData().setHelmicRegulator(5);
-				tardis.GetData().getControlData().setSimpleMode(true);
-				tardis.GetNavigationalData().forceSetDestination(
-						new SpaceTimeCoordinate(UniversalServerOnly.getServer().overworld().getSharedSpawnPos()));
-				tardis.GetData().getControlData().setCoordinateLock(true);
-			}
-
-			tardis.Dematerialize();
+			tardis.SafeTakeoff();
 		}
 	}
 }

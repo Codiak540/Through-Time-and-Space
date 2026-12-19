@@ -1,12 +1,7 @@
 /* (C) TAMA Studios 2025 */
 package com.code.tama.tts.client.renderers.worlds.helper;
 
-import static com.code.tama.tts.TTSMod.MODID;
-import static com.code.tama.tts.server.capabilities.caps.TARDISLevelCapability.GetClientTARDISCapSupplier;
-
-import java.awt.*;
-import java.util.ArrayList;
-
+import com.code.tama.triggerapi.helpers.world.RayTraceUtils;
 import com.code.tama.tts.client.TwineRenderer;
 import com.code.tama.tts.client.renderers.DevOverlayRenderer;
 import com.code.tama.tts.client.renderers.HoloOverlayRenderer;
@@ -20,15 +15,11 @@ import com.code.tama.tts.server.data.Tags;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
-import org.jetbrains.annotations.NotNull;
-import org.joml.Matrix4f;
-import org.joml.Quaternionf;
-import org.joml.Vector4i;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -40,9 +31,18 @@ import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
+import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import org.jetbrains.annotations.NotNull;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector4i;
 
-import com.code.tama.triggerapi.helpers.world.RayTraceUtils;
+import java.awt.*;
+import java.util.ArrayList;
+
+import static com.code.tama.tts.TTSMod.MODID;
+import static com.code.tama.tts.server.capabilities.caps.TARDISLevelCapability.GetClientTARDISCapSupplier;
 
 public class CustomLevelRenderer {
 	private static final Vec3 PLANET_POSITION = new Vec3(0, 100, 0); // Position of the cube planet in world coordinates
@@ -67,7 +67,7 @@ public class CustomLevelRenderer {
 		RenderSystem.setShaderFogColor(fogDensity, fogDensity, fogDensity);
 	}
 
-	public static void applyLighting(float ambientLight, boolean Disco) {
+	public static void applyLighting(float ambientLight, boolean Disco, float mood) {
 		ambientLight = Math.max(0.0f, Math.min(ambientLight, 1.5f));
 
 		// Apply a non-linear scaling to preserve light sources
@@ -79,8 +79,32 @@ public class CustomLevelRenderer {
 		// RenderSystem.setShaderFogColor(r, g, b);
 		if (Disco)
 			RenderSystem.setShaderColor(rgb[0] + 0.5f, rgb[1] + 0.5f, rgb[2] + 0.5f, 1.0f);
-		else
-			RenderSystem.setShaderColor(adjustedLight, adjustedLight, adjustedLight, 1.0f);
+		else {
+			float m = Mth.clamp(mood, 0.0f, 1.0f);
+
+			float r, g, b;
+
+			if (m < 0.5f) {
+				float t = m * 2.0f;
+
+				r = Mth.lerp(t, 0.65f, 1.0f);
+				g = Mth.lerp(t, 0.80f, 1.0f);
+				b = Mth.lerp(t, 1.00f, 1.0f);
+			} else {
+				float t = (m - 0.5f) * 2.0f;
+
+				r = Mth.lerp(t, 1.0f, 1.00f);
+				g = Mth.lerp(t, 1.0f, 0.65f);
+				b = Mth.lerp(t, 1.0f, 0.35f);
+			}
+
+			RenderSystem.setShaderColor(
+					adjustedLight * r,
+					adjustedLight * g,
+					adjustedLight * b,
+					1.0f
+			);
+		}
 	}
 
 	public static BufferBuilder.RenderedBuffer drawPlanet(BufferBuilder buffer, float size) {
@@ -209,14 +233,15 @@ public class CustomLevelRenderer {
 			});
 		}
 
+		LazyOptional<ITARDISLevel> cap = GetClientTARDISCapSupplier();
 		// Calculate the light level from the cap if it exists
-		float ambientLight = GetClientTARDISCapSupplier().map(ITARDISLevel::GetLightLevel).orElse(1.0f);
-
-		boolean Disco = GetClientTARDISCapSupplier().map(level -> level.GetData().isIsDiscoMode()).orElse(false); // Default
+		float ambientLight = cap.map(ITARDISLevel::GetLightLevel).orElse(1.0f);
+		float mood = cap.map(level -> level.GetData().getTARDISMentalData().getMood().base_weight()).orElse(0f);
+		boolean Disco = cap.map(level -> level.GetData().isIsDiscoMode()).orElse(false); // Default
 																													// value
 
 		// Apply the calculated lighting
-		CustomLevelRenderer.applyLighting(ambientLight, Disco);
+		CustomLevelRenderer.applyLighting(ambientLight, Disco, mood);
 		CustomLevelRenderer.applyFogEffect(ambientLight);
 	}
 

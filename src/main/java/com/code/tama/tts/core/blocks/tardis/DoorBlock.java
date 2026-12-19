@@ -1,12 +1,7 @@
 /* (C) TAMA Studios 2025 */
 package com.code.tama.tts.core.blocks.tardis;
 
-import static com.code.tama.tts.server.capabilities.caps.TARDISLevelCapability.GetTARDISCapSupplier;
-
-import java.util.function.Supplier;
-
-import javax.annotation.Nullable;
-
+import com.code.tama.triggerapi.boti.teleporting.SeamlessTeleport;
 import com.code.tama.tts.TTSMod;
 import com.code.tama.tts.client.TTSSounds;
 import com.code.tama.tts.core.blocks.core.VoxelRotatedShape;
@@ -16,8 +11,6 @@ import com.code.tama.tts.core.registries.forge.TTSTileEntities;
 import com.code.tama.tts.core.tileentities.DoorTile;
 import com.code.tama.tts.core.tileentities.ExteriorTile;
 import lombok.extern.slf4j.Slf4j;
-import org.jetbrains.annotations.NotNull;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,8 +37,12 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.common.MinecraftForge;
+import org.jetbrains.annotations.NotNull;
 
-import com.code.tama.triggerapi.boti.teleporting.SeamlessTeleport;
+import javax.annotation.Nullable;
+import java.util.function.Supplier;
+
+import static com.code.tama.tts.server.capabilities.caps.TARDISLevelCapability.GetTARDISCapSupplier;
 
 @Slf4j
 @SuppressWarnings("deprecation")
@@ -117,7 +114,7 @@ public class DoorBlock extends Block implements EntityBlock {
 		if (entity.getBoundingBox().intersects(state.getShape(level, pos).bounds().move(pos)))
 			GetTARDISCapSupplier(level).ifPresent(cap -> {
 				if (entity.level().getBlockEntity(pos) instanceof DoorTile tile
-						&& cap.GetData().getDoorData().getDoorsOpen() > 0)
+						&& cap.GetData().getInteriorDoorData().getDoorsOpen() > 0)
 					this.TeleportToExterior(entity, level);
 			});
 	}

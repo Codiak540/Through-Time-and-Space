@@ -1,14 +1,13 @@
 /* (C) TAMA Studios 2026 */
 package com.code.tama.tts.server.tardis.life;
 
-import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
-
+import com.code.tama.triggerapi.data.DatapackRegistry;
 import com.code.tama.tts.server.data.json.loaders.BehaviorLoader;
 import com.code.tama.tts.server.data.json.loaders.MoodDPLoader;
 import com.code.tama.tts.server.data.json.loaders.PersonalityDPLoader;
 
-import com.code.tama.triggerapi.data.DatapackRegistry;
+import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 
 public class BehaviorHelper {
 
@@ -21,6 +20,7 @@ public class BehaviorHelper {
 	 *            How chaotic the result should be (0 = deterministic, 1 = very
 	 *            random)
 	 */
+	@SuppressWarnings("unchecked")
 	public static BehaviorLoader.TARDIBehavior pickBehavior(PersonalityDPLoader.TARDISPersonality personality,
 			MoodDPLoader.TARDISMood mood, float randomness) {
 

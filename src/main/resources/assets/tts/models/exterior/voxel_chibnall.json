@@ -1,7 +1,7 @@
 {
 	"credit": "Made with Blockbench",
-	"texture": "_lightmap.png/_lightmap",
-	"lightmap": "_lightmap.png/_lightmap",
+	"texture": "tts:exteriors/voxel/_lightmap",
+	"lightmap": "tts:exteriors/voxel/_lightmap",
 	"texture_width": 256,
 	"texture_height": 256,
 	"scale": 1,
@@ -194,34 +194,6 @@
 							"rotation": [0,0,0],
 							"children": [
 								{
-									"group_name": "lamp",
-									"pivot": [0,0,0],
-									"rotation": [0,0,0],
-									"cubes": [
-										{
-											"uv": [108,10],
-											"size": [4,1,4],
-											"origin": [-2,-46,-2],
-											"inflate": 0,
-											"mirror": false
-										},
-										{
-											"uv": [108,10],
-											"size": [4,1,4],
-											"origin": [-2,-50,-2],
-											"inflate": 0,
-											"mirror": false
-										},
-										{
-											"uv": [104,16],
-											"size": [2,3,2],
-											"origin": [-1,-49,-1],
-											"inflate": 0,
-											"mirror": false
-										}
-									]
-								},
-								{
 									"group_name": "yep",
 									"pivot": [0,-38,0],
 									"rotation": [0,0,0],
@@ -337,6 +309,69 @@
 											"size": [18,34,1],
 											"origin": [-9,-36,9],
 											"inflate": 0,
+											"mirror": false
+										}
+									]
+								},
+								{
+									"group_name": "lamp2",
+									"pivot": [0,0,0],
+									"rotation": [0,0,0],
+									"children": [
+										{
+											"pivot": [0,0,0],
+											"rotation": [0,-45,0],
+											"cubes": [
+												{
+													"uv": [130,15],
+													"size": [0,3,4],
+													"origin": [0,-49,-2],
+													"inflate": 0,
+													"mirror": false
+												}
+											]
+										},
+										{
+											"pivot": [0,0,0],
+											"rotation": [0,45,0],
+											"cubes": [
+												{
+													"uv": [130,15],
+													"size": [0,3,4],
+													"origin": [0,-49,-2],
+													"inflate": 0,
+													"mirror": false
+												}
+											]
+										}
+									],
+									"cubes": [
+										{
+											"uv": [108,10],
+											"size": [4,1,4],
+											"origin": [-2,-46,-2],
+											"inflate": 0,
+											"mirror": false
+										},
+										{
+											"uv": [108,10],
+											"size": [4,1,4],
+											"origin": [-2,-50,-2],
+											"inflate": 0,
+											"mirror": false
+										},
+										{
+											"uv": [104,16],
+											"size": [2,3,2],
+											"origin": [-1,-49,-1],
+											"inflate": 0,
+											"mirror": false
+										},
+										{
+											"uv": [108,10],
+											"size": [4,1,4],
+											"origin": [-2,-50.75,-2],
+											"inflate": -0.25,
 											"mirror": false
 										}
 									]
