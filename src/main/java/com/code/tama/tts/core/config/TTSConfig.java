@@ -1,14 +1,19 @@
 /* (C) TAMA Studios 2025 */
 package com.code.tama.tts.core.config;
 
-import java.util.List;
-
 import net.minecraftforge.common.ForgeConfigSpec;
+
+import java.util.List;
 
 public class TTSConfig {
 	public static class ClientConfig {
 		public static ForgeConfigSpec.BooleanValue BOTI_ENABLED;
 		public static ForgeConfigSpec.EnumValue<FlightType> FLIGHT_TYPE;
+		public static ForgeConfigSpec.EnumValue<InteractionPreference> INTERACTION_PREFERENCE;
+
+		public static int getInteractionPreference() {
+			return TTSConfig.ClientConfig.INTERACTION_PREFERENCE.get().equals(InteractionPreference.TR) ? 0 : 1;
+		}
 
 		public static ForgeConfigSpec.IntValue BOTI_RENDER_DISTANCE;
 
@@ -32,6 +37,11 @@ public class TTSConfig {
 			builder.push("Flight Configuration");
 			builder.comment("Flight Type (basic, normal, advanced)");
 			FLIGHT_TYPE = builder.defineEnum("flight_type", FlightType.NORMAL);
+			builder.pop();
+
+			builder.push("Interaction Preference");
+			builder.comment("Interaction Preference (classic/intuitive)");
+			INTERACTION_PREFERENCE = builder.defineEnum("interaction_preference", InteractionPreference.TR);
 			builder.pop();
 		}
 	}

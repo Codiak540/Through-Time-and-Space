@@ -1,6 +1,7 @@
 /* (C) TAMA Studios 2025 */
 package com.code.tama.tts.server.tardis.controls;
 
+import com.code.tama.triggerapi.helpers.ThreadUtils;
 import com.code.tama.tts.core.config.FlightType;
 import com.code.tama.tts.core.config.TTSConfig;
 import com.code.tama.tts.core.entities.controls.ModularControl;
@@ -12,8 +13,6 @@ import com.code.tama.tts.server.capabilities.caps.TARDISLevelCapability;
 import com.code.tama.tts.server.capabilities.interfaces.ITARDISLevel;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
-import org.joml.Matrix4f;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -25,8 +24,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-
-import com.code.tama.triggerapi.helpers.ThreadUtils;
+import org.joml.Matrix4f;
 
 public abstract class AbstractControl {
 	private float AnimationState = 0.0f;
@@ -69,9 +67,15 @@ public abstract class AbstractControl {
 		return this.NeedsUpdate;
 	}
 
-	public abstract InteractionResult OnLeftClick(ITARDISLevel itardisLevel, Entity player);
+	/*
+	 * The primary interact function
+	 */
+	public abstract InteractionResult OnPrimaryInteract(ITARDISLevel itardisLevel, Entity player, int interactionPreference);
 
-	public abstract InteractionResult OnRightClick(ITARDISLevel itardisLevel, Player player);
+	/**
+	 * Remember, switching to your secondary is faster than reloading
+	 */
+	public abstract InteractionResult OnSecondaryInteract(ITARDISLevel itardisLevel, Player player, int interactionPreference);
 
 	public void RenderFlightEvent(PoseStack stack, MultiBufferSource source, ModularControl control) {
 		assert control.consoleTile.getLevel() != null;

@@ -179,6 +179,7 @@
   "tts.ars.ironclad": "Ironclad Interior",
   "tts.ars.rustic_storage": "Rustic Storage",
   "tts.ars.starter": "Starter Room",
+  "tts.controls.set": "Control set to: %s",
   "tts.controls.apc": "Automatic Power Cue",
   "tts.controls.artron_packet_output": "Artron Frequency Controller",
   "tts.controls.coordinate_lock": "Coordinate Lock",

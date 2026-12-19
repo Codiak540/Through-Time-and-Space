@@ -8,10 +8,7 @@ import com.code.tama.tts.core.items.core.IAttunableItem;
 import com.code.tama.tts.core.items.core.PowerableItem;
 import com.code.tama.tts.core.registries.misc.SonicModeRegistry;
 import com.code.tama.tts.server.capabilities.Capabilities;
-import com.code.tama.tts.server.sonic.SonicBlockMode;
-import com.code.tama.tts.server.sonic.SonicBuilderMode;
-import com.code.tama.tts.server.sonic.SonicMode;
-import com.code.tama.tts.server.sonic.SonicRiftMode;
+import com.code.tama.tts.server.sonic.*;
 import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.client.Minecraft;
@@ -279,6 +276,68 @@ public class SonicItem extends PowerableItem implements IAttunableItem {
 						});
 					});
 				}, "RiftDetection");
+
+			if (this.howClose.get() != 0) {
+				switch (howClose.get()) {
+					case 1 :
+						if ((p_41405_.getGameTime() & 7) == 0) {
+							p_41405_.playSound(entity, entity.blockPosition(), SoundEvents.NOTE_BLOCK_BIT.value(),
+									SoundSource.BLOCKS, 1f, 1f);
+							howClose.set(0);
+						}
+						break;
+					case 2 :
+						if ((p_41405_.getGameTime() & 15) == 0) {
+							p_41405_.playSound(entity, entity.blockPosition(), SoundEvents.NOTE_BLOCK_BIT.value(),
+									SoundSource.BLOCKS, 1f, 0.7f);
+							howClose.set(0);
+						}
+						break;
+					case 3 :
+						if ((p_41405_.getGameTime() & 31) == 0) {
+							p_41405_.playSound(entity, entity.blockPosition(), SoundEvents.NOTE_BLOCK_BIT.value(),
+									SoundSource.BLOCKS, 1f, 0.4f);
+							howClose.set(0);
+						}
+						break;
+					case 4 :
+						if ((p_41405_.getGameTime() & 63) == 0) {
+							p_41405_.playSound(entity, entity.blockPosition(), SoundEvents.NOTE_BLOCK_BIT.value(),
+									SoundSource.BLOCKS, 1f, 0.1f);
+							howClose.set(0);
+						}
+						break;
+				}
+			}
+		}
+
+		if (this.InteractionType instanceof SonicCrackMode) {
+			// 7 16 31 63
+			// if(p_41405_.getGameTime() & 31)
+
+			if (this.howClose.get() == 0)
+				ThreadUtils.RunThread(() -> {
+					p_41405_.getCapability(Capabilities.LEVEL_CAPABILITY).ifPresent((cap) -> {
+						cap.GetCrackData().forEach((b, r) -> {
+							if (b.closerToCenterThan(entity.position(), 50)) {
+								this.howClose.set(1);
+								return;
+							}
+							if (b.closerToCenterThan(entity.position(), 100)) {
+								this.howClose.set(2);
+								return;
+							}
+							if (b.closerToCenterThan(entity.position(), 500)) {
+								this.howClose.set(3);
+								return;
+							}
+							if (b.closerToCenterThan(entity.position(), 1000)) {
+								this.howClose.set(4);
+								return;
+							}
+						});
+					});
+				}, "CrackDetection");
 
 			if (this.howClose.get() != 0) {
 				switch (howClose.get()) {

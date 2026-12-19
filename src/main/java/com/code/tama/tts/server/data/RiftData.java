@@ -1,9 +1,10 @@
 /* (C) TAMA Studios 2026 */
 package com.code.tama.tts.server.data;
 
-import java.util.UUID;
-import java.util.function.Consumer;
-
+import com.code.tama.triggerapi.UniversalEntityRenderer;
+import com.code.tama.triggerapi.codec.Codecs;
+import com.code.tama.triggerapi.helpers.rendering.FBOHelper;
+import com.code.tama.triggerapi.miscs.TriConsumer;
 import com.code.tama.tts.core.registries.forge.TTSBlocks;
 import com.code.tama.tts.server.capabilities.Capabilities;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -12,8 +13,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
-import net.createmod.catnip.annotations.ClientOnly;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -25,12 +24,11 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.server.ServerLifecycleHooks;
 
-import com.code.tama.triggerapi.UniversalEntityRenderer;
-import com.code.tama.triggerapi.codec.Codecs;
-import com.code.tama.triggerapi.helpers.rendering.FBOHelper;
-import com.code.tama.triggerapi.miscs.TriConsumer;
+import java.util.UUID;
+import java.util.function.Consumer;
 
 @Getter
 @Setter
@@ -51,7 +49,7 @@ public class RiftData {
 	final Level level;
 	int usedTime = 0;
 
-	@ClientOnly
+	@OnlyIn(Dist.CLIENT)
 	public FBOHelper fboHelper;
 
 	public WheelOfFortune WhatsInside() {

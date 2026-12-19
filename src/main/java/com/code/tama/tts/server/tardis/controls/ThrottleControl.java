@@ -1,18 +1,16 @@
 /* (C) TAMA Studios 2025 */
 package com.code.tama.tts.server.tardis.controls;
 
+import com.code.tama.triggerapi.universal.UniversalCommon;
 import com.code.tama.tts.client.TTSSounds;
 import com.code.tama.tts.server.capabilities.interfaces.ITARDISLevel;
 import com.code.tama.tts.server.data.tardis.DataUpdateValues;
-
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-
-import com.code.tama.triggerapi.universal.UniversalCommon;
 
 public class ThrottleControl extends AbstractControl {
 	ITARDISLevel itardisLevel;
@@ -30,7 +28,7 @@ public class ThrottleControl extends AbstractControl {
 	}
 
 	@Override
-	public InteractionResult OnLeftClick(ITARDISLevel itardisLevel, Entity player) {
+	public InteractionResult OnPrimaryInteract(ITARDISLevel itardisLevel, Entity player, int interactionPreference) {
 		// Controls run on both client (prediction) and server (authoritative).
 		// Only the server should ever actually trigger a stage transition -
 		// Dematerialize()/Rematerialize() already bail on the client too, but
@@ -54,7 +52,7 @@ public class ThrottleControl extends AbstractControl {
 	}
 
 	@Override
-	public InteractionResult OnRightClick(ITARDISLevel itardisLevel, Player player) {
+	public InteractionResult OnSecondaryInteract(ITARDISLevel itardisLevel, Player player, int interactionPreference) {
 		if (itardisLevel.GetLevel().isClientSide())
 			return InteractionResult.SUCCESS;
 

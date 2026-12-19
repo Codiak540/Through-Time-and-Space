@@ -1,18 +1,15 @@
 /* (C) TAMA Studios 2025 */
 package com.code.tama.tts.core.entities.controls;
 
-import static com.code.tama.tts.server.capabilities.caps.TARDISLevelCapability.GetTARDISCapSupplier;
-
-import java.util.List;
-
+import com.code.tama.triggerapi.ReflectionBuddy;
+import com.code.tama.tts.core.config.TTSConfig;
 import com.code.tama.tts.core.networking.Networking;
 import com.code.tama.tts.core.networking.packets.C2S.entities.ControlClickedPacketC2S;
+import com.code.tama.tts.core.networking.packets.C2S.entities.ControlHitPacketC2S;
 import com.code.tama.tts.core.registries.forge.TTSItems;
 import com.code.tama.tts.server.capabilities.caps.TARDISLevelCapability;
 import com.code.tama.tts.server.capabilities.interfaces.ITARDISLevel;
 import com.code.tama.tts.server.tardis.control_lists.RotatedHitboxUtil;
-import org.jetbrains.annotations.NotNull;
-
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -28,8 +25,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
+import org.jetbrains.annotations.NotNull;
 
-import com.code.tama.triggerapi.ReflectionBuddy;
+import java.util.List;
+
+import static com.code.tama.tts.server.capabilities.caps.TARDISLevelCapability.GetTARDISCapSupplier;
 
 public abstract class AbstractControlEntity extends Entity {
 
@@ -55,9 +55,9 @@ public abstract class AbstractControlEntity extends Entity {
 			boolean flag = player.getMainHandItem().getItem().equals(TTSItems.TWINE_SPOOL.get())
 					&& player.getOffhandItem().getItem().equals(TTSItems.TWINE_SPOOL.get());
 			if (flag)
-				this.OnControlClicked(cap, player);
+				this.OnControlActivate(cap, player, 1);
 			else
-				this.OnControlHit(cap, player);
+				this.OnControlDeactivate(cap, player, 1);
 		});
 	}
 
@@ -106,10 +106,10 @@ public abstract class AbstractControlEntity extends Entity {
 	}
 
 	/** Called when this control is clicked (Right Click). */
-	public abstract void OnControlClicked(ITARDISLevel capability, Player player);
+	public abstract void OnControlActivate(ITARDISLevel capability, Player player, int interactionPreference);
 
 	/** Called when this control is hit (Left Click). */
-	public abstract void OnControlHit(ITARDISLevel capability, Entity entity);
+	public abstract void OnControlDeactivate(ITARDISLevel capability, Entity entity, int interactionPreference);
 
 	public void SetDimensions(EntityDimensions t) {
 		ReflectionBuddy.Entity.dimensions.apply(this).scale(t.height, t.width);
@@ -154,27 +154,22 @@ public abstract class AbstractControlEntity extends Entity {
 			return false;
 		}
 
-		// hurt() fires on both logical sides. Controls should only ever mutate real
-		// TARDIS state from the server - letting the client copy run this too was
-		// causing every control's click logic (sounds, event posts, stage
-		// transitions) to run twice against two different capability instances.
-		if (source.getEntity().level().isClientSide())
+		// Make sure this runs on client side for animations, but more importantly, to serve the server with its interaction preference
+		if (!source.getEntity().level().isClientSide())
 			return false;
 
-		GetTARDISCapSupplier(source.getEntity().level()).ifPresent(c -> this.OnControlHit(c, source.getEntity()));
+		Networking.sendToServer(new ControlHitPacketC2S(this.uuid, TTSConfig.ClientConfig.getInteractionPreference()));
+		GetTARDISCapSupplier(source.getEntity().level()).ifPresent(c -> this.OnControlDeactivate(c, source.getEntity(), TTSConfig.ClientConfig.getInteractionPreference()));
 		return false;
 	}
 
 	@Override
 	public @NotNull InteractionResult interact(@NotNull Player player, @NotNull InteractionHand hand) {
-		// See the note in hurt() - interact() also fires on both sides by default,
-		// and only the server copy of the capability should ever drive real state.
-		if (player.level().isClientSide() && hand.equals(InteractionHand.MAIN_HAND)) {
-			Networking.sendToServer(new ControlClickedPacketC2S(this.uuid));
-			return InteractionResult.SUCCESS;
-		}
-
-		GetTARDISCapSupplier(player.level()).ifPresent(cap -> this.OnControlClicked(cap, player));
+		if (!(player.level().isClientSide() && hand.equals(InteractionHand.MAIN_HAND))) 
+			return InteractionResult.PASS;
+		
+		Networking.sendToServer(new ControlClickedPacketC2S(this.uuid, TTSConfig.ClientConfig.getInteractionPreference()));
+		GetTARDISCapSupplier(player.level()).ifPresent(cap -> this.OnControlActivate(cap, player, TTSConfig.ClientConfig.getInteractionPreference()));
 		return InteractionResult.SUCCESS;
 	}
 
