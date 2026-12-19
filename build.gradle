@@ -415,12 +415,7 @@ def rustcExecutable = "${rustBin}"
 def cargoExecutable = "${cargoBin}"
 def crossExecutable = crossBin ? "${crossBin}" : null
 
-def rustPath = [
-		rustBin,
-		cargoBin,
-		crossBin ?: '',
-		System.getenv('PATH') ?: ''
-].join(File.pathSeparator)
+def rustPath = System.getenv('PATH') ?: ''
 
 def rustupHome = System.getenv('RUSTUP_HOME') ?:
 		"${System.getenv('HOME')}/.rustup"
@@ -712,6 +707,7 @@ tasks.register('copyNativeLibs') {
 }
 
 processResources.dependsOn 'copyNativeLibs'
+processResources.mustRunAfter 'copyNative_x86_64_pc_windows_gnu'
 
 
 // ============================================================================
