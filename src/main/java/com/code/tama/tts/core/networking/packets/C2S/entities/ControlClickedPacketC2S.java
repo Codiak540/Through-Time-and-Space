@@ -34,7 +34,8 @@ public class ControlClickedPacketC2S {
 			ModularControl control = (ModularControl) UniversalServerOnly.getServer()
 					.getLevel(context.get().getSender().level().dimension()).getEntity(mes.control);
 			assert control != null;
-			control.OnControlActivate(GetTARDISCap(context.get().getSender().level()), context.get().getSender(), mes.preference);
+			control.OnControlActivate(GetTARDISCap(context.get().getSender().level()), context.get().getSender(),
+					mes.preference);
 		});
 		context.get().setPacketHandled(true);
 	}

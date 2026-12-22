@@ -214,7 +214,8 @@ public class SonicItem extends PowerableItem implements IAttunableItem {
 			}
 
 		} else {
-			if (super.use(level, player, interactionHand).getResult().equals(InteractionResult.FAIL)) return InteractionResultHolder.fail(player.getItemInHand(interactionHand));
+			if (super.use(level, player, interactionHand).getResult().equals(InteractionResult.FAIL))
+				return InteractionResultHolder.fail(player.getItemInHand(interactionHand));
 
 			this.useOn(new UseOnContext(player, interactionHand,
 					new BlockHitResult(player.getEyePosition(), player.getDirection(),

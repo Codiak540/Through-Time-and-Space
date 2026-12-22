@@ -154,22 +154,26 @@ public abstract class AbstractControlEntity extends Entity {
 			return false;
 		}
 
-		// Make sure this runs on client side for animations, but more importantly, to serve the server with its interaction preference
+		// Make sure this runs on client side for animations, but more importantly, to
+		// serve the server with its interaction preference
 		if (!source.getEntity().level().isClientSide())
 			return false;
 
 		Networking.sendToServer(new ControlHitPacketC2S(this.uuid, TTSConfig.ClientConfig.getInteractionPreference()));
-		GetTARDISCapSupplier(source.getEntity().level()).ifPresent(c -> this.OnControlDeactivate(c, source.getEntity(), TTSConfig.ClientConfig.getInteractionPreference()));
+		GetTARDISCapSupplier(source.getEntity().level()).ifPresent(c -> this.OnControlDeactivate(c, source.getEntity(),
+				TTSConfig.ClientConfig.getInteractionPreference()));
 		return false;
 	}
 
 	@Override
 	public @NotNull InteractionResult interact(@NotNull Player player, @NotNull InteractionHand hand) {
-		if (!(player.level().isClientSide() && hand.equals(InteractionHand.MAIN_HAND))) 
+		if (!(player.level().isClientSide() && hand.equals(InteractionHand.MAIN_HAND)))
 			return InteractionResult.PASS;
-		
-		Networking.sendToServer(new ControlClickedPacketC2S(this.uuid, TTSConfig.ClientConfig.getInteractionPreference()));
-		GetTARDISCapSupplier(player.level()).ifPresent(cap -> this.OnControlActivate(cap, player, TTSConfig.ClientConfig.getInteractionPreference()));
+
+		Networking.sendToServer(
+				new ControlClickedPacketC2S(this.uuid, TTSConfig.ClientConfig.getInteractionPreference()));
+		GetTARDISCapSupplier(player.level()).ifPresent(
+				cap -> this.OnControlActivate(cap, player, TTSConfig.ClientConfig.getInteractionPreference()));
 		return InteractionResult.SUCCESS;
 	}
 

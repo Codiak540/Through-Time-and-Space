@@ -84,7 +84,8 @@ public class ControlParameters {
 	}
 
 	public void pop() {
-		if (this.BUFFER[0] == 0 && this.BUFFER[1] == 0) return;
+		if (this.BUFFER[0] == 0 && this.BUFFER[1] == 0)
+			return;
 		long addr = MemoryUtil.memGetLong(this.BYTES);
 
 		MemoryUtil.memPutLong(addr, this.BUFFER[0]);

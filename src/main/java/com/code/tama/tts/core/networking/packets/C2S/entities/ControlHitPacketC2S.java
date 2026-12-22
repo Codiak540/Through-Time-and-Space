@@ -34,8 +34,8 @@ public class ControlHitPacketC2S {
 			ModularControl control = (ModularControl) context.get().getSender().level().getServer()
 					.getLevel(context.get().getSender().level().dimension()).getEntity(mes.control);
 			assert control != null;
-			GetTARDISCapSupplier(context.get().getSender().level())
-					.ifPresent(cap -> control.OnControlDeactivate(cap, context.get().getSender(), mes.interactionPreference));
+			GetTARDISCapSupplier(context.get().getSender().level()).ifPresent(
+					cap -> control.OnControlDeactivate(cap, context.get().getSender(), mes.interactionPreference));
 		});
 		context.get().setPacketHandled(true);
 	}

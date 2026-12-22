@@ -5,8 +5,7 @@ import lombok.Getter;
 
 @Getter
 public enum InteractionPreference {
-	TR("intuitive", "Right click enables and Left click disables"),
-	NTM("classic", "Right click and Left click toggle");
+	TR("intuitive", "Right click enables and Left click disables"), NTM("classic", "Right click and Left click toggle");
 
 	InteractionPreference(String name, String altText) {
 		this.name = name;

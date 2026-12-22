@@ -3,6 +3,7 @@ package com.code.tama.tts.server.tardis.controls;
 
 import com.code.tama.triggerapi.universal.UniversalCommon;
 import com.code.tama.tts.client.TTSSounds;
+import com.code.tama.tts.core.config.InteractionPreference;
 import com.code.tama.tts.server.capabilities.interfaces.ITARDISLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -25,7 +26,10 @@ public class IncrementControl extends AbstractControl {
 
 	@Override
 	public InteractionResult OnPrimaryInteract(ITARDISLevel itardisLevel, Entity entity, int interactionPreference) {
-		itardisLevel.GetNavigationalData().setIncrement(itardisLevel.GetNavigationalData().GetPreviousIncrement());
+		itardisLevel.GetNavigationalData()
+				.setIncrement(interactionPreference == InteractionPreference.NTM.ordinal() && !entity.isCrouching()
+						? itardisLevel.GetNavigationalData().GetNextIncrement()
+						: itardisLevel.GetNavigationalData().GetPreviousIncrement());
 		if (entity instanceof Player player)
 			player.displayClientMessage(
 					Component.literal("Coordinate Increment = " + itardisLevel.GetNavigationalData().getIncrement()),
@@ -36,7 +40,10 @@ public class IncrementControl extends AbstractControl {
 
 	@Override
 	public InteractionResult OnSecondaryInteract(ITARDISLevel itardisLevel, Player player, int interactionPreference) {
-		itardisLevel.GetNavigationalData().setIncrement(itardisLevel.GetNavigationalData().GetNextIncrement());
+		itardisLevel.GetNavigationalData()
+				.setIncrement(interactionPreference == InteractionPreference.NTM.ordinal() && player.isCrouching()
+						? itardisLevel.GetNavigationalData().GetPreviousIncrement()
+						: itardisLevel.GetNavigationalData().GetNextIncrement());
 		player.displayClientMessage(
 				Component.literal("Coordinate Increment = " + itardisLevel.GetNavigationalData().getIncrement()), true);
 		this.SetAnimationState((float) itardisLevel.GetNavigationalData().getIncrement() / 10000);

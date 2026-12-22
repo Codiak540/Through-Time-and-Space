@@ -38,7 +38,7 @@ public class PersonalityDPLoader extends AbstractDPLoaderGSON<PersonalityDPLoade
 	}
 
 	public record TARDISPersonality(float weight, float curiosity, float stability, float obedience, float playfulness,
-	                                float protectiveness, float energy, String id) {
+			float protectiveness, float energy, String id) {
 
 		public LearningParams params() {
 			return LearningParams.Companion.from(this);

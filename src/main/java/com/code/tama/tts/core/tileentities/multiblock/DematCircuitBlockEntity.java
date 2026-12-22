@@ -17,10 +17,7 @@ public class DematCircuitBlockEntity extends AbstractCircuitBlockEntity {
 	@Override
 	public List<BlockPos> getPositions() {
 		BlockPos Z = BlockPos.ZERO;
-		return List.of(Z.south(), Z.east(), Z.west(),
-				Z.east().north(),
-				Z.west().north(),
-				Z.west().south(),
+		return List.of(Z.south(), Z.east(), Z.west(), Z.east().north(), Z.west().north(), Z.west().south(),
 				Z.east().south());
 	}
 }

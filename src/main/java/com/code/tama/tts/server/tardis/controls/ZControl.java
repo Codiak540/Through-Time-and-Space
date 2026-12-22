@@ -3,6 +3,7 @@ package com.code.tama.tts.server.tardis.controls;
 
 import com.code.tama.triggerapi.universal.UniversalCommon;
 import com.code.tama.tts.client.TTSSounds;
+import com.code.tama.tts.core.config.InteractionPreference;
 import com.code.tama.tts.server.capabilities.interfaces.ITARDISLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -25,9 +26,11 @@ public class ZControl extends AbstractControl {
 
 	@Override
 	public InteractionResult OnPrimaryInteract(ITARDISLevel itardisLevel, Entity entity, int interactionPreference) {
+		// NTM: click adds, shift subtracts. Otherwise: click subtracts, shift adds.
+		boolean add = (interactionPreference == InteractionPreference.NTM.ordinal()) != entity.isCrouching();
 		itardisLevel.GetNavigationalData()
 				.setDestination(itardisLevel.GetNavigationalData().GetDestinationSpacetimeCoord()
-						.AddZ(entity.isCrouching()
+						.AddZ(add
 								? itardisLevel.GetNavigationalData().getIncrement()
 								: -itardisLevel.GetNavigationalData().getIncrement()));
 		if (entity instanceof Player player)

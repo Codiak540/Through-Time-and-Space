@@ -10,7 +10,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @NoArgsConstructor
-@Getter @Setter
+@Getter
+@Setter
 public class MentalData {
 	public static Codec<MentalData> CODEC = RecordCodecBuilder.create(instance -> instance
 			.group(Codec.STRING.fieldOf("mood").forGetter(m -> m.Mood.id()),

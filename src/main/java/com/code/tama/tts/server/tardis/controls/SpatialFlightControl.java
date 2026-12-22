@@ -3,6 +3,7 @@ package com.code.tama.tts.server.tardis.controls;
 
 import com.code.tama.triggerapi.universal.UniversalCommon;
 import com.code.tama.tts.client.TTSSounds;
+import com.code.tama.tts.core.config.InteractionPreference;
 import com.code.tama.tts.core.entities.TardisFlightEntity;
 import com.code.tama.tts.core.misc.containers.SpaceTimeCoordinate;
 import com.code.tama.tts.core.tileentities.ExteriorTile;
@@ -97,7 +98,7 @@ public class SpatialFlightControl extends AbstractControl {
 		LOGGER.info("[SpatialFlight] player BEFORE teleport: level={} pos={}",
 				serverPlayer.level().dimension().location(), serverPlayer.position());
 
-		EnvironmentViewerUtils.startRWF((ServerPlayer) player, itardisLevel);
+		EnvironmentViewerUtils.startRWF(serverPlayer, itardisLevel);
 
 		serverPlayer.teleportTo(exteriorLocation.getLevel(), flightEntity.getX(), flightEntity.getY() + 0.1D,
 				flightEntity.getZ(), Set.of(), serverPlayer.getYRot(), serverPlayer.getXRot());
@@ -117,6 +118,8 @@ public class SpatialFlightControl extends AbstractControl {
 
 	@Override
 	public InteractionResult OnPrimaryInteract(ITARDISLevel itardisLevel, Entity entity, int interactionPreference) {
+		if (interactionPreference == InteractionPreference.NTM.ordinal() && entity instanceof Player presser)
+			return OnSecondaryInteract(itardisLevel, presser, interactionPreference);
 		return InteractionResult.PASS;
 	}
 

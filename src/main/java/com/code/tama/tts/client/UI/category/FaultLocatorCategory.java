@@ -90,8 +90,10 @@ public class FaultLocatorCategory extends UICategory {
 	}
 
 	public enum Fault implements IFault {
-		DEMAT("S.DM", "0x40", "Dematerialization Circuit"), DYNAMO_CONTROLLER("S.DC", "0x41", "Dynamorphic Controller"), DYNAMO_STACK("S.DG",
-				"0x42", "Dynamorphic Generator Stack"), NETHER_REACTOR_CORE("S.NR", "0x43", "Nether Reactor Core"), POWER("E.PW", "0x32", "Power");
+		DEMAT("S.DM", "0x40", "Dematerialization Circuit"), DYNAMO_CONTROLLER("S.DC", "0x41",
+				"Dynamorphic Controller"), DYNAMO_STACK("S.DG", "0x42",
+						"Dynamorphic Generator Stack"), NETHER_REACTOR_CORE("S.NR", "0x43",
+								"Nether Reactor Core"), POWER("E.PW", "0x32", "Power");
 		Fault(String normName, String advName, String simpleName) {
 			this.normName = normName;
 			this.advName = advName;

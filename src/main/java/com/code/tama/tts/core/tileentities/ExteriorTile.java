@@ -260,8 +260,8 @@ public class ExteriorTile extends AbstractPortalTile implements ImAMultiblock {
 
 		TARDISLevelCapability.GetTARDISCapSupplier(Interior)
 				.ifPresent(cap -> this.setTargetLevel(cap.GetLevel().dimension(),
-						cap.GetData().getInteriorDoorData().getLocation().GetBlockPos(), cap.GetData().getInteriorDoorData().getYRot(),
-						true));
+						cap.GetData().getInteriorDoorData().getLocation().GetBlockPos(),
+						cap.GetData().getInteriorDoorData().getYRot(), true));
 	}
 
 	public void TeleportToInterior(Entity EntityToTeleport) {

@@ -125,7 +125,8 @@ public class ControlsRegistry {
 					tardis -> tardis.GetData().getControlData().setHandbrake(false)));
 
 	public static final RegistryObject<SimplestControl> FORCEFIELD = CONTROLS.register("brakes",
-			() -> new SimplestControl("forcefield", tardis -> tardis.GetData().getProtocolsData().setForceFieldEnabled(true),
+			() -> new SimplestControl("forcefield",
+					tardis -> tardis.GetData().getProtocolsData().setForceFieldEnabled(true),
 					tardis -> tardis.GetData().getProtocolsData().setForceFieldEnabled(false)));
 
 	public static final RegistryObject<SimplestControl> REFUEL = CONTROLS.register("refuel",
@@ -157,47 +158,71 @@ public class ControlsRegistry {
 	public static final RegistryObject<ArtronPacketOutput> ARTRON_PACKET_OUTPUT = CONTROLS
 			.register("artron_packet_output", ArtronPacketOutput::new);
 
-	public static final RegistryObject<ToolSlotControl> TOOL_PORT = CONTROLS
-			.register("tool_port", ToolSlotControl::new);
+	public static final RegistryObject<ToolSlotControl> TOOL_PORT = CONTROLS.register("tool_port",
+			ToolSlotControl::new);
 
 	public static final RegistryObject<TerminationProtocolControl> TERMINATION_PROTOCOL = CONTROLS
 			.register("termination_protocol", TerminationProtocolControl::new);
 
-	public static final RegistryObject<SimplestControl> WIBBLY_LEVER = CONTROLS
-			.register("termination_protocol", () -> new SimplestControl("wibbly_lever", (t) -> {}, (t) -> {}));
+	public static final RegistryObject<SimplestControl> WIBBLY_LEVER = CONTROLS.register("termination_protocol",
+			() -> new SimplestControl("wibbly_lever", (t) -> {
+			}, (t) -> {
+			}));
 
-	public static final RegistryObject<SimplestControl> WOBBLY_KNOB =
-			CONTROLS.register("wobbly_knob", () -> new SimplestControl("wobbly_knob", (t) -> {}, (t) -> {}));
+	public static final RegistryObject<SimplestControl> WOBBLY_KNOB = CONTROLS.register("wobbly_knob",
+			() -> new SimplestControl("wobbly_knob", (t) -> {
+			}, (t) -> {
+			}));
 
-	public static final RegistryObject<SimplestControl> ZIGZAG_PLOTTER =
-			CONTROLS.register("zigzag_plotter", () -> new SimplestControl("zigzag_plotter", (t) -> {}, (t) -> {}));
+	public static final RegistryObject<SimplestControl> ZIGZAG_PLOTTER = CONTROLS.register("zigzag_plotter",
+			() -> new SimplestControl("zigzag_plotter", (t) -> {
+			}, (t) -> {
+			}));
 
-	public static final RegistryObject<SimplestControl> FLIPPY_SWITCH =
-			CONTROLS.register("flippy_switch", () -> new SimplestControl("flippy_switch", (t) -> {}, (t) -> {}));
+	public static final RegistryObject<SimplestControl> FLIPPY_SWITCH = CONTROLS.register("flippy_switch",
+			() -> new SimplestControl("flippy_switch", (t) -> {
+			}, (t) -> {
+			}));
 
-	public static final RegistryObject<SimplestControl> JINGLY_TOGGLE =
-			CONTROLS.register("jingly_toggle", () -> new SimplestControl("jingly_toggle", (t) -> {}, (t) -> {}));
+	public static final RegistryObject<SimplestControl> JINGLY_TOGGLE = CONTROLS.register("jingly_toggle",
+			() -> new SimplestControl("jingly_toggle", (t) -> {
+			}, (t) -> {
+			}));
 
-	public static final RegistryObject<SimplestControl> CLICK_LEVER =
-			CONTROLS.register("click_lever", () -> new SimplestControl("click_lever", (t) -> {}, (t) -> {}));
+	public static final RegistryObject<SimplestControl> CLICK_LEVER = CONTROLS.register("click_lever",
+			() -> new SimplestControl("click_lever", (t) -> {
+			}, (t) -> {
+			}));
 
-	public static final RegistryObject<SimplestControl> FLIBBER_VALVE =
-			CONTROLS.register("flibber_valve", () -> new SimplestControl("flibber_valve", (t) -> {}, (t) -> {}));
+	public static final RegistryObject<SimplestControl> FLIBBER_VALVE = CONTROLS.register("flibber_valve",
+			() -> new SimplestControl("flibber_valve", (t) -> {
+			}, (t) -> {
+			}));
 
-	public static final RegistryObject<SimplestControl> TEMPORAL_WOBBULATOR =
-			CONTROLS.register("temporal_wobbulator", () -> new SimplestControl("temporal_wobbulator", (t) -> {}, (t) -> {}));
+	public static final RegistryObject<SimplestControl> TEMPORAL_WOBBULATOR = CONTROLS.register("temporal_wobbulator",
+			() -> new SimplestControl("temporal_wobbulator", (t) -> {
+			}, (t) -> {
+			}));
 
-	public static final RegistryObject<SimplestControl> OTHER_SWITCH =
-			CONTROLS.register("other_switch", () -> new SimplestControl("other_switch", (t) -> {}, (t) -> {}));
+	public static final RegistryObject<SimplestControl> OTHER_SWITCH = CONTROLS.register("other_switch",
+			() -> new SimplestControl("other_switch", (t) -> {
+			}, (t) -> {
+			}));
 
-	public static final RegistryObject<SimplestControl> LEFT_THINGY =
-			CONTROLS.register("left_thingy", () -> new SimplestControl("left_thingy", (t) -> {}, (t) -> {}));
+	public static final RegistryObject<SimplestControl> LEFT_THINGY = CONTROLS.register("left_thingy",
+			() -> new SimplestControl("left_thingy", (t) -> {
+			}, (t) -> {
+			}));
 
-	public static final RegistryObject<SimplestControl> RIGHT_THINGY =
-			CONTROLS.register("right_thingy", () -> new SimplestControl("right_thingy", (t) -> {}, (t) -> {}));
+	public static final RegistryObject<SimplestControl> RIGHT_THINGY = CONTROLS.register("right_thingy",
+			() -> new SimplestControl("right_thingy", (t) -> {
+			}, (t) -> {
+			}));
 
-	public static final RegistryObject<SimplestControl> UNIMPORTANT_LEVER =
-			CONTROLS.register("unimportant_lever", () -> new SimplestControl("unimportant_lever", (t) -> {}, (t) -> {}));
+	public static final RegistryObject<SimplestControl> UNIMPORTANT_LEVER = CONTROLS.register("unimportant_lever",
+			() -> new SimplestControl("unimportant_lever", (t) -> {
+			}, (t) -> {
+			}));
 
 	@SuppressWarnings("unchecked")
 	public static AbstractControl Cycle(AbstractControl control) {

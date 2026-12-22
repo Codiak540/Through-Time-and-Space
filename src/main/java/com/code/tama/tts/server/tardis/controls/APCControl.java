@@ -3,6 +3,7 @@ package com.code.tama.tts.server.tardis.controls;
 
 import com.code.tama.triggerapi.universal.UniversalCommon;
 import com.code.tama.tts.client.TTSSounds;
+import com.code.tama.tts.core.config.InteractionPreference;
 import com.code.tama.tts.server.capabilities.interfaces.ITARDISLevel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -24,15 +25,21 @@ public class APCControl extends AbstractControl {
 
 	@Override
 	public InteractionResult OnPrimaryInteract(ITARDISLevel itardisLevel, Entity player, int interactionPreference) {
-		itardisLevel.GetData().getControlData().setAPCState(false);
-
+		var data = itardisLevel.GetData();
+		if (interactionPreference == InteractionPreference.NTM.ordinal())
+			data.getControlData().setAPCState(!data.getControlData().isAPCState());
+		else
+			data.getControlData().setAPCState(false);
 		return InteractionResult.SUCCESS;
 	}
 
 	@Override
 	public InteractionResult OnSecondaryInteract(ITARDISLevel itardisLevel, Player player, int interactionPreference) {
-		itardisLevel.GetData().getControlData().setAPCState(true);
-
+		var data = itardisLevel.GetData();
+		if (interactionPreference == InteractionPreference.NTM.ordinal())
+			data.getControlData().setAPCState(!data.getControlData().isAPCState());
+		else
+			data.getControlData().setAPCState(true);
 		return InteractionResult.SUCCESS;
 	}
 

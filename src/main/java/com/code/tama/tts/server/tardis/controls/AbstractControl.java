@@ -70,12 +70,14 @@ public abstract class AbstractControl {
 	/*
 	 * The primary interact function
 	 */
-	public abstract InteractionResult OnPrimaryInteract(ITARDISLevel itardisLevel, Entity player, int interactionPreference);
+	public abstract InteractionResult OnPrimaryInteract(ITARDISLevel itardisLevel, Entity player,
+			int interactionPreference);
 
 	/**
 	 * Remember, switching to your secondary is faster than reloading
 	 */
-	public abstract InteractionResult OnSecondaryInteract(ITARDISLevel itardisLevel, Player player, int interactionPreference);
+	public abstract InteractionResult OnSecondaryInteract(ITARDISLevel itardisLevel, Player player,
+			int interactionPreference);
 
 	public void RenderFlightEvent(PoseStack stack, MultiBufferSource source, ModularControl control) {
 		assert control.consoleTile.getLevel() != null;

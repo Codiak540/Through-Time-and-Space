@@ -96,9 +96,11 @@ public class TARDISLevelCapability implements ITARDISLevel {
 
 	private ItemStack ToolSlot = ItemStack.EMPTY;
 
+	private final Map<String, SpaceTimeCoordinate> Waypoints = new HashMap<>();
 	private final PowerHandler powerHandler = new PowerHandler(this);
 	private LoopingSound interiorHum;
-	@Getter	@Setter
+	@Getter
+	@Setter
 	private Map<ARSPos, ARSGrid> ARS_GRIDS = new HashMap<>();
 	@Getter
 	private final List<String> InterCommsMessages = new ArrayList<>();
@@ -110,7 +112,8 @@ public class TARDISLevelCapability implements ITARDISLevel {
 	@SuppressWarnings("unchecked")
 	public void onCreate() {
 		this.GetData().getTARDISMentalData().setMood(MoodDPLoader.getMood("tts:calm"));
-		List<PersonalityDPLoader.TARDISPersonality> l = (List<PersonalityDPLoader.TARDISPersonality>) DatapackRegistry.getLoader(PersonalityDPLoader.ID).list;
+		List<PersonalityDPLoader.TARDISPersonality> l = (List<PersonalityDPLoader.TARDISPersonality>) DatapackRegistry
+				.getLoader(PersonalityDPLoader.ID).list;
 		this.GetData().getTARDISMentalData().setPersonality(l.get(ThreadLocalRandom.current().nextInt(l.size())));
 	}
 
@@ -118,6 +121,7 @@ public class TARDISLevelCapability implements ITARDISLevel {
 	public CompoundTag serializeNBT() {
 		CompoundTag tag = new CompoundTag();
 		this.powerHandler.saveNBT(tag);
+
 		if (data != null)
 			tag.put("data", TARDISData.CODEC.encodeStart(NbtOps.INSTANCE, data).get().orThrow());
 		if (flightData != null)
@@ -143,6 +147,9 @@ public class TARDISLevelCapability implements ITARDISLevel {
 			tag.put("ars_" + i, grids.get(i).serialize());
 			tag.put("ars_pos_" + i, gridPoss.get(i).serialize());
 		}
+
+		List<String> waypointNames = new ArrayList<>();
+		List<SpaceTimeCoordinate> waypointCoordinates = new ArrayList<>();
 
 		tag.putInt("messages", InterCommsMessages.size());
 		tag.putInt("rooms", ARS_GRIDS.size());
@@ -895,8 +902,6 @@ public class TARDISLevelCapability implements ITARDISLevel {
 		}
 	}
 
-
-
 	public static ITARDISLevel GetTARDISCap(Level level) {
 		if (level.getCapability(Capabilities.TARDIS_LEVEL_CAPABILITY).isPresent())
 			return level.getCapability(Capabilities.TARDIS_LEVEL_CAPABILITY).orElse(null);
@@ -921,8 +926,6 @@ public class TARDISLevelCapability implements ITARDISLevel {
 		return this.GetNavigationalData().GetDestinationSpacetimeCoord().getLevel().getServer()
 				.getLevel(this.navigationalData.getLocation().getLevelKey());
 	}
-
-
 
 	public void sendInterCommMessage(String message, ResourceLocation recipient) {
 		if (level.isClientSide)

@@ -9,6 +9,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,9 +29,9 @@ public class ProtocolData {
 	SpaceTimeCoordinate EP1Destination = new SpaceTimeCoordinate();
 	boolean EP1Enabled = false;
 	@Setter
-    boolean ForceFieldEnabled = false;
+	boolean ForceFieldEnabled = false;
 
-    public void EP1(Player player, ITARDISLevel tardis) {
+	public void EP1(Player player, ITARDISLevel tardis) {
 		if (tardis.GetData().getOwnerUUID().equals(player.getUUID())) {
 			ServerLevel tardisLevel = ServerLifecycleHooks.getCurrentServer().getLevel(tardis.GetLevel().dimension());
 			if (tardisLevel == null)

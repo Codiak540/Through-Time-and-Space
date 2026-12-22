@@ -98,12 +98,7 @@ public class CustomLevelRenderer {
 				b = Mth.lerp(t, 1.0f, 0.35f);
 			}
 
-			RenderSystem.setShaderColor(
-					adjustedLight * r,
-					adjustedLight * g,
-					adjustedLight * b,
-					1.0f
-			);
+			RenderSystem.setShaderColor(adjustedLight * r, adjustedLight * g, adjustedLight * b, 1.0f);
 		}
 	}
 
@@ -238,7 +233,7 @@ public class CustomLevelRenderer {
 		float ambientLight = cap.map(ITARDISLevel::GetLightLevel).orElse(1.0f);
 		float mood = cap.map(level -> level.GetData().getTARDISMentalData().getMood().base_weight()).orElse(0f);
 		boolean Disco = cap.map(level -> level.GetData().isIsDiscoMode()).orElse(false); // Default
-																													// value
+																							// value
 
 		// Apply the calculated lighting
 		CustomLevelRenderer.applyLighting(ambientLight, Disco, mood);

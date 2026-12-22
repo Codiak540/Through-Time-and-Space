@@ -27,7 +27,7 @@ public class ToolSlotControl extends AbstractControl {
 
 	@Override
 	public InteractionResult OnPrimaryInteract(ITARDISLevel itardisLevel, Entity player, int interactionPreference) {
-		if (!itardisLevel.toolSlot().equals(ItemStack.EMPTY)) {
+		if (!itardisLevel.toolSlot().isEmpty()) {
 			Vec3 pos = player.position();
 			ItemEntity tool = new ItemEntity(itardisLevel.GetLevel(), pos.x, pos.y, pos.z, itardisLevel.toolSlot());
 			itardisLevel.GetLevel().addFreshEntity(tool);
@@ -40,10 +40,13 @@ public class ToolSlotControl extends AbstractControl {
 
 	@Override
 	public InteractionResult OnSecondaryInteract(ITARDISLevel itardisLevel, Player player, int interactionPreference) {
-		if (!itardisLevel.toolSlot().equals(ItemStack.EMPTY)) return InteractionResult.FAIL;
+		if (!itardisLevel.toolSlot().isEmpty())
+			return InteractionResult.FAIL;
 
-		itardisLevel.setToolSlot(player.getMainHandItem());
-		player.getMainHandItem().shrink(1);
+		if (player.getMainHandItem().isEmpty())
+			return InteractionResult.FAIL;
+
+		itardisLevel.setToolSlot(player.getMainHandItem().split(1));
 		return InteractionResult.SUCCESS;
 	}
 

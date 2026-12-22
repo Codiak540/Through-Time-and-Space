@@ -2,6 +2,7 @@
 package com.code.tama.tts.server.tardis.controls;
 
 import com.code.tama.triggerapi.universal.UniversalCommon;
+import com.code.tama.tts.core.config.InteractionPreference;
 import com.code.tama.tts.server.capabilities.interfaces.ITARDISLevel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -23,13 +24,21 @@ public class PowerControl extends AbstractControl {
 
 	@Override
 	public InteractionResult OnPrimaryInteract(ITARDISLevel itardisLevel, Entity player, int interactionPreference) {
-		itardisLevel.GetData().SetPowered(!itardisLevel.GetData().isPowered());
+		var data = itardisLevel.GetData();
+		if (interactionPreference == InteractionPreference.NTM.ordinal())
+			data.SetPowered(!data.isPowered());
+		else
+			data.SetPowered(false);
 		return InteractionResult.SUCCESS;
 	}
 
 	@Override
 	public InteractionResult OnSecondaryInteract(ITARDISLevel itardisLevel, Player player, int interactionPreference) {
-		itardisLevel.GetData().SetPowered(!itardisLevel.GetData().isPowered());
+		var data = itardisLevel.GetData();
+		if (interactionPreference == InteractionPreference.NTM.ordinal())
+			data.SetPowered(!data.isPowered());
+		else
+			data.SetPowered(true);
 		return InteractionResult.SUCCESS;
 	}
 

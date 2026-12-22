@@ -3,6 +3,7 @@ package com.code.tama.tts.server.tardis.controls;
 
 import com.code.tama.triggerapi.universal.UniversalCommon;
 import com.code.tama.tts.client.TTSSounds;
+import com.code.tama.tts.core.config.InteractionPreference;
 import com.code.tama.tts.server.capabilities.interfaces.ITARDISLevel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -24,6 +25,8 @@ public class FacingControl extends AbstractControl {
 
 	@Override
 	public InteractionResult OnPrimaryInteract(ITARDISLevel itardisLevel, Entity player, int interactionPreference) {
+		if (interactionPreference == InteractionPreference.NTM.ordinal() && player instanceof Player presser)
+			return OnSecondaryInteract(itardisLevel, presser, interactionPreference);
 		return InteractionResult.PASS;
 	}
 

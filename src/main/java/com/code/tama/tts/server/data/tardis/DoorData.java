@@ -40,7 +40,8 @@ public class DoorData {
 	}
 
 	public int CycleDoor() {
-		if (this.locked) return this.DoorsOpen = 0;
+		if (this.locked)
+			return this.DoorsOpen = 0;
 		return this.DoorsOpen = switch (this.DoorsOpen) {
 			case 0 -> 1;
 			case 1 -> 2;

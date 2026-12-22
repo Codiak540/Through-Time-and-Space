@@ -7,11 +7,8 @@ import com.code.tama.tts.server.capabilities.interfaces.ITARDISLevel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 
-public class ArtronPacketOutput extends AbstractControl {
+public class ArtronPacketOutput extends AbstractAnalogControl {
 	@Override
 	public SoundEvent GetFailSound() {
 		return SoundEvents.DISPENSER_FAIL;
@@ -23,19 +20,13 @@ public class ArtronPacketOutput extends AbstractControl {
 	}
 
 	@Override
-	public InteractionResult OnPrimaryInteract(ITARDISLevel itardisLevel, Entity player, int interactionPreference) {
-		itardisLevel.GetData().getControlData()
-				.setArtronPacketOutput(Math.min(0, --itardisLevel.GetData().getControlData().ArtronPacketOutput));
-
-		return InteractionResult.SUCCESS;
+	protected int getValue(ITARDISLevel itardisLevel) {
+		return itardisLevel.GetData().getControlData().ArtronPacketOutput;
 	}
 
 	@Override
-	public InteractionResult OnSecondaryInteract(ITARDISLevel itardisLevel, Player player, int interactionPreference) {
-		itardisLevel.GetData().getControlData()
-				.setArtronPacketOutput(Math.max(10, ++itardisLevel.GetData().getControlData().ArtronPacketOutput));
-
-		return InteractionResult.SUCCESS;
+	protected void setValue(ITARDISLevel itardisLevel, int value) {
+		itardisLevel.GetData().getControlData().setArtronPacketOutput(value);
 	}
 
 	@Override
