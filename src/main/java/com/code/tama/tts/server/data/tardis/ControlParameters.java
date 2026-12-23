@@ -1,6 +1,7 @@
 /* (C) TAMA Studios 2025 */
 package com.code.tama.tts.server.data.tardis;
 
+import com.code.tama.triggerapi.codec.Codecs;
 import com.code.tama.tts.core.misc.containers.FlightTerminationProtocol;
 import com.code.tama.tts.core.registries.tardis.FlightTerminationProtocolRegistry;
 import com.mojang.serialization.Codec;
@@ -25,19 +26,21 @@ public class ControlParameters {
 					Codec.BOOL.fieldOf("coordinate_lock").forGetter(ControlParameters::isCoordinateLock),
 					Codec.INT.fieldOf("artron_packet_output").forGetter(ControlParameters::GetArtronPacketOutput),
 					FlightTerminationProtocolRegistry.CODEC.fieldOf("flight_termination_protocol")
-							.forGetter(ControlParameters::getFlightTerminationProtocol))
+							.forGetter(ControlParameters::getFlightTerminationProtocol),
+					Codecs.BOOLEAN_ARRAY_CODEC.fieldOf("dummies").forGetter(ControlParameters::getDummies))
 			.apply(instance, ControlParameters::new));
 
 	byte BYTES = (Integer.BYTES * 2) + 7 + 1;
 	FlightTerminationProtocol flightTerminationProtocol = FlightTerminationProtocolRegistry.POLITE_TERMINUS;
 	public boolean APCState, Handbrake, EngineBrake, SimpleMode, CoordinateLock, VortexAnchor, Stabilizers;
 	public int ArtronPacketOutput, HelmicRegulator;
+	public boolean Dummies[] = {false,false,false,false,false,false,false,false,false,false,false,false};
 
 	private long BUFFER[] = {0, 0};
 
 	public ControlParameters(Integer helmicRegulator, Boolean apcState, Boolean engineBrake, Boolean handbrake,
 			Boolean anchor, Boolean stabilizers, Boolean simpleMode, Boolean coordinateLock, Integer artronPacketOutput,
-			FlightTerminationProtocol flightTerminationProtocol) {
+			FlightTerminationProtocol flightTerminationProtocol, boolean dummies[]) {
 		this.flightTerminationProtocol = flightTerminationProtocol;
 		this.APCState = apcState;
 		this.EngineBrake = engineBrake;
@@ -48,6 +51,7 @@ public class ControlParameters {
 		this.CoordinateLock = coordinateLock;
 		this.ArtronPacketOutput = artronPacketOutput;
 		this.HelmicRegulator = helmicRegulator;
+		this.Dummies = dummies;
 	}
 
 	// TODO: Implement Automatic Power Cue

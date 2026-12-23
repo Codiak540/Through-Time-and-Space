@@ -11,20 +11,20 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 
 public class SimplestControl extends AbstractControl {
-	private final Consumer<ITARDISLevel> onInteract;
-	private final Consumer<ITARDISLevel> onInteractLeft;
+	private final BiConsumer<ITARDISLevel, Integer> onInteract;
+	private final BiConsumer<ITARDISLevel, Integer> onInteractLeft;
 	private final String name;
 
-	public SimplestControl(String name, Consumer<ITARDISLevel> onInteract) {
+	public SimplestControl(String name, BiConsumer<ITARDISLevel, Integer> onInteract) {
 		this.name = name;
 		this.onInteract = onInteract;
 		this.onInteractLeft = onInteract;
 	}
 
-	public SimplestControl(String name, Consumer<ITARDISLevel> onInteract, Consumer<ITARDISLevel> onInteractLeft) {
+	public SimplestControl(String name, BiConsumer<ITARDISLevel, Integer> onInteract, BiConsumer<ITARDISLevel, Integer> onInteractLeft) {
 		this.name = name;
 		this.onInteract = onInteract;
 		this.onInteractLeft = onInteractLeft;
@@ -42,13 +42,13 @@ public class SimplestControl extends AbstractControl {
 
 	@Override
 	public InteractionResult OnPrimaryInteract(ITARDISLevel itardisLevel, Entity player, int interactionPreference) {
-		this.onInteractLeft.accept(itardisLevel);
+		this.onInteractLeft.accept(itardisLevel, interactionPreference);
 		return InteractionResult.SUCCESS;
 	}
 
 	@Override
 	public InteractionResult OnSecondaryInteract(ITARDISLevel itardisLevel, Player player, int interactionPreference) {
-		this.onInteract.accept(itardisLevel);
+		this.onInteract.accept(itardisLevel, interactionPreference);
 
 		return InteractionResult.SUCCESS;
 	}
