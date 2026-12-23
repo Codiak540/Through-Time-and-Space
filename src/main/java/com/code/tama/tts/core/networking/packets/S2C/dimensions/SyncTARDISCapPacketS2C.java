@@ -1,14 +1,7 @@
 /* (C) TAMA Studios 2025 */
 package com.code.tama.tts.core.networking.packets.S2C.dimensions;
 
-import static com.code.tama.tts.server.capabilities.caps.TARDISLevelCapability.GetClientTARDISCapSupplier;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Supplier;
-
+import com.code.tama.triggerapi.codec.FriendlyByteBufOps;
 import com.code.tama.tts.client.gui.ARSGrid;
 import com.code.tama.tts.client.gui.ARSPos;
 import com.code.tama.tts.server.capabilities.caps.TARDISLevelCapability;
@@ -17,13 +10,18 @@ import com.code.tama.tts.server.data.tardis.PowerHandler;
 import com.code.tama.tts.server.data.tardis.data.TARDISData;
 import com.code.tama.tts.server.data.tardis.data.TARDISFlightData;
 import com.code.tama.tts.server.data.tardis.data.TARDISNavigationalData;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.network.NetworkEvent;
 
-import com.code.tama.triggerapi.codec.FriendlyByteBufOps;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+import static com.code.tama.tts.server.capabilities.caps.TARDISLevelCapability.GetClientTARDISCapSupplier;
 
 /** Used to sync the TARDIS Cap data between the server and the client */
 public class SyncTARDISCapPacketS2C {
@@ -112,7 +110,7 @@ public class SyncTARDISCapPacketS2C {
 		});
 		for (int i = 0; i < ars.size(); i++) {
 			tag.put("ars_" + i, grids.get(i).serialize());
-			tag.put("ars_pos_" + i, gridPoss.get(i).serialize());
+			tag.put("ars_pos_" + i, gridPoss.get(i).serializeNBT());
 		}
 
 		tag.putInt("rooms", ars.size());

@@ -175,6 +175,7 @@ public class TerminalCommandPacketC2S {
 			}
 
 			case "dest", "destination" -> destination(t, args);
+			case "waypoint" -> waypoint(t, args);
 			case "time" -> destinationTime(t, args);
 			case "nudge" -> nudge(t, args);
 			case "facing" -> {
@@ -257,6 +258,38 @@ public class TerminalCommandPacketC2S {
 			int x = Integer.parseInt(args[1]);
 			int y = Integer.parseInt(args[2]);
 			int z = Integer.parseInt(args[3]);
+
+			ResourceKey<Level> levelKey;
+			if (args.length > 4) {
+				ResourceLocation rl = ResourceLocation.tryParse(args[4]);
+				if (rl == null)
+					return "ERR: invalid dimension '" + args[4] + "'";
+				levelKey = ResourceKey.create(Registries.DIMENSION, rl);
+			} else {
+				levelKey = t.GetNavigationalData().getLocDimensionKey();
+			}
+
+			SpaceTimeCoordinate coordinate = new SpaceTimeCoordinate(new BlockPos(x, y, z), levelKey);
+			t.GetNavigationalData().forceSetDestination(coordinate);
+			return "Destination set to " + coordString(coordinate);
+		} catch (NumberFormatException e) {
+			return "ERR: x/y/z must be whole numbers.";
+		}
+	}
+
+	private static String waypoint(ITARDISLevel t, String[] args) {
+		if (args.length < 4)
+			return "usage: waypoint add <x> <y> <z> [dimension] \"name\"";
+
+		try {
+			String command = args[1];
+			if (command.equals("add")) {
+
+			}
+			int x = Integer.parseInt(args[2]);
+			int y = Integer.parseInt(args[3]);
+			int z = Integer.parseInt(args[4]);
+
 
 			ResourceKey<Level> levelKey;
 			if (args.length > 4) {

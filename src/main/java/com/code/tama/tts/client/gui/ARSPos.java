@@ -1,14 +1,14 @@
 /* (C) TAMA Studios 2026 */
 package com.code.tama.tts.client.gui;
 
-import java.util.Objects;
-
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import lombok.Getter;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraftforge.common.util.INBTSerializable;
+
+import java.util.Objects;
 
 /**
  * Coordinate of a single ARS grid cell. One cell is 3x3x3 sections (48x48x48
@@ -16,7 +16,7 @@ import net.minecraft.nbt.CompoundTag;
  * class up and extended to the Y axis as well.
  */
 @Getter
-public final class ARSPos {
+public final class ARSPos implements INBTSerializable<CompoundTag> {
 	public static Codec<ARSPos> CODEC = RecordCodecBuilder
 			.create(instance -> instance.group(Codec.INT.fieldOf("x").forGetter(ARSPos::getX),
 					Codec.INT.fieldOf("y").forGetter(ARSPos::getY), Codec.INT.fieldOf("z").forGetter(ARSPos::getZ))
@@ -25,9 +25,9 @@ public final class ARSPos {
 	/** Size in blocks of one ARS grid cell along each axis. */
 	public static final int CELL_SIZE = 48;
 
-	private final int x;
-	private final int y;
-	private final int z;
+	private int x;
+	private int y;
+	private int z;
 
 	public ARSPos(int x, int y, int z) {
 		this.x = x;
@@ -51,7 +51,7 @@ public final class ARSPos {
 		return getOrigin().offset(CELL_SIZE / 2, CELL_SIZE / 2, CELL_SIZE / 2);
 	}
 
-	public CompoundTag serialize() {
+	public CompoundTag serializeNBT() {
 		CompoundTag tag = new CompoundTag();
 		tag.putInt("X", x);
 		tag.putInt("Y", y);
@@ -61,6 +61,12 @@ public final class ARSPos {
 
 	public static ARSPos deserialize(CompoundTag tag) {
 		return new ARSPos(tag.getInt("X"), tag.getInt("Y"), tag.getInt("Z"));
+	}
+
+	public void deserializeNBT(CompoundTag tag) {
+		this.x = tag.getInt("X");
+	this.y = tag.getInt("Y");
+		this.z = tag.getInt("Z");
 	}
 
 	@Override

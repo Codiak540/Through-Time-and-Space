@@ -40,7 +40,7 @@ public class ARSGrid {
 
 	public CompoundTag serialize() {
 		CompoundTag tag = new CompoundTag();
-		tag.put("Pos", pos.serialize());
+		tag.put("Pos", pos.serializeNBT());
 		tag.putString("Name", name);
 		tag.putInt("Color", color);
 		return tag;
