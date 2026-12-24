@@ -282,58 +282,55 @@ public class TerminalCommandPacketC2S {
 		try {
 			String command = args[1];
             switch (command) {
-                case "add" -> {
-                    if (args.length < 5)
-                        return "usage: waypoint add <name> <x> <y> <z> [time] [dimension]";
+				case "add" -> {
+					if (args.length < 6)
+						return "usage: waypoint add <name> <x> <y> <z> [time] [dimension]";
 
-                    int x, y, z, time;
-                    String dim;
-                    ResourceKey<Level> dimKey;
-                    SpaceTimeCoordinate current = t.GetNavigationalData().GetExteriorSpaceTimeCoord();
+					SpaceTimeCoordinate current =
+							t.GetNavigationalData().GetExteriorSpaceTimeCoord();
 
-                    if (args[3].equals("current")) {
-                        x = (int) current.x();
-                        y = (int) current.getY();
-                        z = (int) current.getZ();
-                        dimKey = current.getLevelKey();
-                        time = current.GetTime();
-                        t.GetWaypoints().put(args[2], new SpaceTimeCoordinate(x, y, z, time, dimKey));
-                    } else {
-                        if (args[3].equals("~"))
-                            x = (int) current.x();
-                        else x = Integer.parseInt(args[3]);
+					int x, y, z, time;
+					ResourceKey<Level> dimKey = current.getLevelKey();
 
-                        if (args[4].equals("~"))
-                            y = (int) current.y();
-                        else
-                            y = Integer.parseInt(args[4]);
+					if (args[3].equals("current")) {
+						x = (int) current.x();
+						y = (int) current.y();
+						z = (int) current.z();
+						time = current.GetTime();
 
-                        if (args[5].equals("~"))
-                            z = (int) current.z();
-                        else
-                            z = Integer.parseInt(args[5]);
+					} else {
+						x = args[3].equals("~") ? (int) current.x()
+								: Integer.parseInt(args[3]);
 
-                        time = Integer.parseInt(args.length > 6 ? args[6] : "1");
-                        dim = args.length > 7 ? args[7] : "";
+						y = args[4].equals("~") ? (int) current.y()
+								: Integer.parseInt(args[4]);
 
-                        if (!dim.isEmpty()) {
-                            ResourceLocation loc = ResourceLocation.tryParse(dim);
-                            if (loc == null)
-                                return "ERR: invalid level '" + dim + "'";
+						z = args[5].equals("~") ? (int) current.z()
+								: Integer.parseInt(args[5]);
 
-                            if (t.GetLevel().getServer() != null) {
-                                dimKey = ResourceKey.create(Registries.DIMENSION, loc);
-                                Level l = t.GetLevel().getServer().getLevel(dimKey);
-                                if (l == null)
-                                    return "ERR: invalid level '" + loc + "'";
+						time = Integer.parseInt(args.length > 6 ? args[6] : "1");
 
-                                t.GetWaypoints().put(args[2], new SpaceTimeCoordinate(x, y, z, time, dimKey));
-                            }
-                        }
-                    }
-                    t.GetWaypoints().put(args[2], new SpaceTimeCoordinate(x, y, z, time));
-                    return "Added New Waypoint " + args[2];
-                }
+						if (args.length > 7) {
+							ResourceLocation loc = ResourceLocation.tryParse(args[7]);
+
+							if (loc == null)
+								return "ERR: invalid level '" + args[7] + "'";
+
+							dimKey = ResourceKey.create(Registries.DIMENSION, loc);
+
+							if (t.GetLevel().getServer() != null &&
+									t.GetLevel().getServer().getLevel(dimKey) == null)
+								return "ERR: invalid level '" + loc + "'";
+						}
+					}
+
+					t.GetWaypoints().put(
+							args[2],
+							new SpaceTimeCoordinate(x, y, z, time, dimKey)
+					);
+
+					return "Added new waypoint " + args[2];
+				}
                 case "list" -> {
                     ArrayList<String> points = new ArrayList<>();
                     t.GetWaypoints().forEach((k, v) -> {
