@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.network.NetworkEvent;
 
+import java.util.ArrayList;
 import java.util.function.Supplier;
 
 /**
@@ -278,35 +279,82 @@ public class TerminalCommandPacketC2S {
 	}
 
 	private static String waypoint(ITARDISLevel t, String[] args) {
-		if (args.length < 4)
-			return "usage: waypoint add <x> <y> <z> [dimension] \"name\"";
-
 		try {
 			String command = args[1];
-			if (command.equals("add")) {
+            switch (command) {
+                case "add" -> {
+                    if (args.length < 5)
+                        return "usage: waypoint add <name> <x> <y> <z> [time] [dimension]";
 
-			}
-			int x = Integer.parseInt(args[2]);
-			int y = Integer.parseInt(args[3]);
-			int z = Integer.parseInt(args[4]);
+                    int x, y, z, time;
+                    String dim;
+                    ResourceKey<Level> dimKey;
+                    SpaceTimeCoordinate current = t.GetNavigationalData().GetExteriorSpaceTimeCoord();
 
+                    if (args[3].equals("current")) {
+                        x = (int) current.x();
+                        y = (int) current.getY();
+                        z = (int) current.getZ();
+                        dimKey = current.getLevelKey();
+                        time = current.GetTime();
+                        t.GetWaypoints().put(args[2], new SpaceTimeCoordinate(x, y, z, time, dimKey));
+                    } else {
+                        if (args[3].equals("~"))
+                            x = (int) current.x();
+                        else x = Integer.parseInt(args[3]);
 
-			ResourceKey<Level> levelKey;
-			if (args.length > 4) {
-				ResourceLocation rl = ResourceLocation.tryParse(args[4]);
-				if (rl == null)
-					return "ERR: invalid dimension '" + args[4] + "'";
-				levelKey = ResourceKey.create(Registries.DIMENSION, rl);
-			} else {
-				levelKey = t.GetNavigationalData().getLocDimensionKey();
-			}
+                        if (args[4].equals("~"))
+                            y = (int) current.y();
+                        else
+                            y = Integer.parseInt(args[4]);
 
-			SpaceTimeCoordinate coordinate = new SpaceTimeCoordinate(new BlockPos(x, y, z), levelKey);
-			t.GetNavigationalData().forceSetDestination(coordinate);
-			return "Destination set to " + coordString(coordinate);
-		} catch (NumberFormatException e) {
-			return "ERR: x/y/z must be whole numbers.";
+                        if (args[5].equals("~"))
+                            z = (int) current.z();
+                        else
+                            z = Integer.parseInt(args[5]);
+
+                        time = Integer.parseInt(args.length > 6 ? args[6] : "1");
+                        dim = args.length > 7 ? args[7] : "";
+
+                        if (!dim.isEmpty()) {
+                            ResourceLocation loc = ResourceLocation.tryParse(dim);
+                            if (loc == null)
+                                return "ERR: invalid level '" + dim + "'";
+
+                            if (t.GetLevel().getServer() != null) {
+                                dimKey = ResourceKey.create(Registries.DIMENSION, loc);
+                                Level l = t.GetLevel().getServer().getLevel(dimKey);
+                                if (l == null)
+                                    return "ERR: invalid level '" + loc + "'";
+
+                                t.GetWaypoints().put(args[2], new SpaceTimeCoordinate(x, y, z, time, dimKey));
+                            }
+                        }
+                    }
+                    t.GetWaypoints().put(args[2], new SpaceTimeCoordinate(x, y, z, time));
+                    return "Added New Waypoint " + args[2];
+                }
+                case "list" -> {
+                    ArrayList<String> points = new ArrayList<>();
+                    t.GetWaypoints().forEach((k, v) -> {
+                        points.add(k + ": " + v.ReadableString());
+                    });
+                    return "" + points;
+                }
+                case "set" -> {
+                    if (args.length < 3) return "usage: waypoint set <name>";
+                    t.GetNavigationalData().forceSetDestination(t.GetWaypoints().get(args[2]));
+                }
+				case "help" -> {
+					return "waypoint set <name>\nSets destination to waypoint\nwaypoint add <name> <x> <y> <z> [time] [dimension]\nAdds a waypoint\nwaypoint list\nLists all waypoints";
+				}
+            }
+
+        } catch (NumberFormatException e) {
+			return "ERR: x/y/z/time must be whole numbers.";
 		}
+
+		return "use \"waypoint help\" for more info on valid usage.";
 	}
 
 	private static String destinationTime(ITARDISLevel t, String[] args) {

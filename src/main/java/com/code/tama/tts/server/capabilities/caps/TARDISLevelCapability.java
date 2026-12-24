@@ -282,6 +282,11 @@ public class TARDISLevelCapability implements ITARDISLevel {
         return this.clientData;
     }
 
+    @Override
+    public Map<String, SpaceTimeCoordinate> GetWaypoints() {
+        return this.Waypoints;
+    }
+
     public TARDISFlightData GetFlightData() {
         return flightData;
     }

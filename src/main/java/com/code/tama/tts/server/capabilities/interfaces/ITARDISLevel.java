@@ -3,6 +3,7 @@ package com.code.tama.tts.server.capabilities.interfaces;
 
 import com.code.tama.tts.client.gui.ARSGrid;
 import com.code.tama.tts.client.gui.ARSPos;
+import com.code.tama.tts.core.misc.containers.SpaceTimeCoordinate;
 import com.code.tama.tts.core.tardis.brain.BrainData;
 import com.code.tama.tts.core.tileentities.ExteriorTile;
 import com.code.tama.tts.server.data.json.dataHolders.flightEvents.FlightEvent;
@@ -22,6 +23,7 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 
 public interface ITARDISLevel extends INBTSerializable<CompoundTag> {
 	BrainData GetBrain();
@@ -110,6 +112,8 @@ public interface ITARDISLevel extends INBTSerializable<CompoundTag> {
 	 */
 	@OnlyIn(Dist.CLIENT)
 	TARDISClientData GetClientData();
+
+	Map<String, SpaceTimeCoordinate> GetWaypoints();
 
 	ResourceKey<Level> GetCurrentLevel();
 
